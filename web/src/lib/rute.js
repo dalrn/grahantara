@@ -1,7 +1,5 @@
-// Rute kos -> kampus: jalan kaki saja, atau jalan kaki + satu koridor
-// Trans Jogja. Geometri jalan sebenarnya diambil dari OSRM lewat /api/route;
-// bila gagal, rute tetap ditampilkan sebagai garis lurus dan ditandai
-// sebagai perkiraan.
+// Rute kos ke kampus: jalan kaki, atau jalan kaki dan satu koridor Trans Jogja.
+// Bila OSRM gagal, garis lurus dipakai dan ditandai sebagai perkiraan.
 
 export const KECEPATAN_JALAN_M_PER_MENIT = 75; // ~4,5 km/jam
 export const KECEPATAN_BUS_M_PER_MENIT = 250; // ~15 km/jam, sudah termasuk henti
@@ -9,16 +7,9 @@ const MAKS_JALAN_LANGSUNG_M = 1200; // di atas ini, tawarkan opsi bus
 const MAKS_JALAN_KE_HALTE_M = 1500; // masih wajar dijalani menuju halte
 const KANDIDAT_HALTE = 8;
 
-// Batas kewajaran hasil OSRM terhadap jarak garis lurus. Pejalan kaki boleh
-// memutar (sungai, rel, tembok kampus), tetapi tidak sampai berkali lipat.
-// Di atas batas ini hasilnya hampir selalu artefak profil: halte yang
-// tersnap ke carriageway jalan besar membuat mesin foot menolak menyeberang
-// dan memutar lewat flyover terdekat -- 265 m garis lurus jadi 2,3 km.
-// Jalan kaki di sini "semua jalan bisa dilewati", jadi hasil seperti itu
-// dibuang dan jaraknya dikembalikan ke perkiraan garis lurus.
+// Hasil OSRM di atas kelipatan ini terhadap garis lurus dianggap artefak snapping.
 const MAKS_LIPAT_JALAN = 2.2;
-// Di jarak sangat pendek, rasio mudah meledak hanya karena titik disnap ke
-// sisi jalan yang berbeda. Beri kelonggaran mutlak sebelum rasio berlaku.
+// Kelonggaran untuk ruas pendek, yang rasionya mudah membesar.
 const TOLERANSI_MEMUTAR_M = 400;
 
 export function jarakMeter(a, b) {
@@ -28,13 +19,14 @@ export function jarakMeter(a, b) {
   const dp = p2 - p1;
   const dl = ((b[0] - a[0]) * Math.PI) / 180;
   const x =
-    Math.sin(dp / 2) ** 2 +
-    Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+    Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-export const menitJalan = (m) => Math.max(1, Math.round(m / KECEPATAN_JALAN_M_PER_MENIT));
-export const menitBus = (m) => Math.max(1, Math.round(m / KECEPATAN_BUS_M_PER_MENIT));
+export const menitJalan = (m) =>
+  Math.max(1, Math.round(m / KECEPATAN_JALAN_M_PER_MENIT));
+export const menitBus = (m) =>
+  Math.max(1, Math.round(m / KECEPATAN_BUS_M_PER_MENIT));
 
 function koridorHalte(h) {
   const k = h.properties?.koridor;
@@ -50,12 +42,8 @@ function koridorHalte(h) {
   return [];
 }
 
-// Data halte memuat banyak rekaman kembar: satu titik fisik bisa muncul
-// 2-3 kali (arah berlawanan, atau hasil impor ganda), sebagian tanpa daftar
-// koridor sama sekali. Kembaran yang kosong koridornya menyingkirkan
-// kembaran yang berisi dari daftar kandidat, sehingga pasangan halte yang
-// sebenarnya sekoridor tidak pernah ketemu. Ambil yang berkoridor lebih
-// dulu, lalu buang kembarannya dalam radius kecil.
+// Satu halte fisik dapat tercatat beberapa kali, sebagian tanpa koridor. Utamakan
+// yang berkoridor, lalu buang kembarannya.
 const RADIUS_KEMBAR_M = 30;
 
 function terdekat(titik, daftar, n) {
@@ -79,13 +67,9 @@ function terdekat(titik, daftar, n) {
   return hasil;
 }
 
-// Susun rencana rute (belum ada geometri jalan). Mengembalikan objek dengan
-// daftar `langkah` dan pasangan titik yang perlu digambar.
 export function rencanaRute(kos, kampus, halte) {
   if (!kos || !kampus) return null;
   const asal = kos.coordinates ?? kos.geometry?.coordinates;
-  // Bila sebuah gerbang dipilih, itulah tujuan sebenarnya. Untuk kampus luas
-  // seperti UGM, titik tengah bisa ratusan meter dari pintu yang dipakai.
   const titik = (c) =>
     Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1])
       ? c
@@ -95,12 +79,10 @@ export function rencanaRute(kos, kampus, halte) {
     titik(kampus.pusat) ??
     titik(kampus.geometry?.coordinates);
   if (!titik(asal) || !tujuan) return null;
-  // Nama yang dipakai di teks langkah.
   const namaTujuan = kampus.gerbang?.label ?? kampus.nama;
 
   const langsung = jarakMeter(asal, tujuan);
 
-  // Cukup dekat: jalan kaki saja.
   if (langsung <= MAKS_JALAN_LANGSUNG_M || !halte?.length) {
     return {
       jenis: "jalan",
@@ -118,7 +100,6 @@ export function rencanaRute(kos, kampus, halte) {
     };
   }
 
-  // Cari pasangan halte yang berbagi satu koridor.
   const dekatKos = terdekat(asal, halte, KANDIDAT_HALTE);
   const dekatKampus = terdekat(tujuan, halte, KANDIDAT_HALTE);
   let terbaik = null;
@@ -135,18 +116,23 @@ export function rencanaRute(kos, kampus, halte) {
         a.h.geometry.coordinates,
         b.h.geometry.coordinates,
       );
-      // Bus yang menjauh dari tujuan bukan pilihan masuk akal.
+      // Lewati bus yang menjauh dari tujuan.
       if (naik > langsung * 1.6) continue;
       const skor = a.d + b.d + naik * 0.35;
       if (!terbaik || skor < terbaik.skor)
-        terbaik = { skor, a: a.h, b: b.h, da: a.d, db: b.d, naik, koridor: sama };
+        terbaik = {
+          skor,
+          a: a.h,
+          b: b.h,
+          da: a.d,
+          db: b.d,
+          naik,
+          koridor: sama,
+        };
     }
   }
 
   if (!terbaik) {
-    // Tidak ada koridor langsung. Rute jalan kaki tetap digambar sebagai
-    // rujukan jarak, tetapi jangan disajikan seolah pilihan yang masuk akal
-    // bila jaraknya jauh.
     return {
       jenis: "jalan",
       totalMenit: menitJalan(langsung),
@@ -208,13 +194,6 @@ export function rencanaRute(kos, kampus, halte) {
   };
 }
 
-/**
- * Benarkah hasil routing ini memutar di luar kewajaran?
- *
- * `meterJalan` jarak menurut OSRM, `meterLurus` jarak garis lurus ruas itu.
- * Selisih kecil selalu dimaafkan lewat TOLERANSI_MEMUTAR_M, supaya ruas
- * pendek tidak tertolak hanya karena titiknya tersnap ke seberang jalan.
- */
 function memutarTakWajar(meterJalan, meterLurus) {
   if (typeof meterJalan !== "number" || !Number.isFinite(meterJalan))
     return false;
@@ -223,8 +202,7 @@ function memutarTakWajar(meterJalan, meterLurus) {
   return meterJalan > meterLurus * MAKS_LIPAT_JALAN;
 }
 
-// Ambil geometri jalan sebenarnya untuk tiap ruas. Ruas bus memakai profil
-// mengemudi (mendekati jalur bus di jalan raya), ruas jalan kaki profil foot.
+// Ruas bus memakai profil mengemudi, ruas jalan kaki profil foot.
 export async function lengkapiGeometri(rencana, signal) {
   if (!rencana) return rencana;
   const hasil = await Promise.all(
@@ -240,10 +218,6 @@ export async function lengkapiGeometri(rencana, signal) {
         const j = await res.json();
         if (!Array.isArray(j.geometri) || j.geometri.length < 2)
           throw new Error("geometri kosong");
-        // Ruas jalan kaki yang hasilnya berkali lipat jarak garis lurus
-        // hampir selalu artefak snapping, bukan jalan memutar yang nyata.
-        // Pakai perkiraan garis lurus daripada menyajikan 2,3 km untuk
-        // jarak yang sebenarnya 265 m.
         if (r.mode !== "bus" && memutarTakWajar(j.meter, r.meter))
           throw new Error("rute memutar tak wajar");
         return { ...r, geometri: j.geometri, meterJalan: j.meter };
@@ -255,7 +229,6 @@ export async function lengkapiGeometri(rencana, signal) {
   );
 
   const adaPerkiraan = hasil.some((r) => r.perkiraan);
-  // Bila OSRM menjawab, pakai jarak jalan sebenarnya untuk estimasi waktu.
   const langkah = rencana.langkah.map((l, i) => {
     const r = hasil[i];
     if (!r || r.perkiraan || typeof r.meterJalan !== "number") return l;

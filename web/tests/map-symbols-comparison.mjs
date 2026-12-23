@@ -47,7 +47,9 @@ try {
     route.fulfill({ json: kos }),
   );
   await page.goto(process.env.UI_TEST_URL || "http://127.0.0.1:5178");
-  await page.getByRole("button", { name: "Jelajahi peta tanpa mengisi" }).click();
+  await page
+    .getByRole("button", { name: "Jelajahi peta tanpa mengisi" })
+    .click();
   await page.waitForFunction(() => window.__qaMap?.getLayer("titik-kos"));
   await page.waitForFunction(
     () => __qaMap.queryRenderedFeatures({ layers: ["titik-kos"] }).length > 0,
@@ -79,7 +81,7 @@ try {
 
   async function clickKos(feature, ctrl = false) {
     const point = await page.evaluate((coords) => {
-      // Keep the target clear of the right-hand comparison panel.
+      // Jauhkan target dari panel perbandingan di sisi kanan.
       __qaMap.jumpTo({ center: coords, zoom: 17 });
       __qaMap.panBy([180, 0], { duration: 0 });
       const p = __qaMap.project(coords),
@@ -138,7 +140,6 @@ try {
     false,
   );
 
-  // The popup button is the keyboard-free entry point, also available on phones.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Bobot prioritas" }).click();
   for (const panel of [".layer-panel", ".legend-panel"]) {

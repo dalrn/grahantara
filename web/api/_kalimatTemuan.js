@@ -1,17 +1,6 @@
-/**
- * Mengubah objek temuan jadi satu baris teks untuk prompt.
- *
- * Bentuknya sengaja dibuat terbaca sebagai HASIL PERHITUNGAN, bukan sebagai
- * data mentah: tiap baris diawali penanda jenis dalam huruf kapital, supaya
- * model bisa dirujuk ke jenis tertentu di aturan prompt ("bila ada temuan
- * bertanda KONFLIK PRIORITAS, ...") tanpa perlu menebak.
- *
- * Tidak ada angka berdesimal yang bocor ke sini: semua sudah dibulatkan di
- * lapisan temuan.
- */
+/** Mengubah objek temuan menjadi satu baris teks untuk prompt. */
 import { JENIS } from "./_temuan.js";
 
-/** Satu baris konteks posisi dimensi. */
 export function kalimatKonteks(k) {
   if (k.jenis === JENIS.POSISI_DIMENSI) {
     return `- ${k.nama}: ${k.subskor} dari 100, tergolong ${k.tingkat} (lebih baik daripada ${k.persentil}% kawasan lain; median wilayah ${Math.round(k.medianWilayah)})`;
@@ -24,7 +13,6 @@ export function kalimatKonteks(k) {
   return `- ${JSON.stringify(k)}`;
 }
 
-/** Satu baris temuan. */
 export function kalimatTemuan(t) {
   switch (t.jenis) {
     case JENIS.KONFLIK_PRIORITAS:

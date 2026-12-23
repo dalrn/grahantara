@@ -1,5 +1,4 @@
 // Pengetahuan proyek untuk prompt sistem endpoint AI.
-// Konstanta statis; bukan bacaan berkas repo lain saat runtime.
 
 export const PENGETAHUAN_PROYEK = `- Grahantara menilai kelayakan kawasan hunian kos untuk mahasiswa di sabuk
   kampus Sleman, DIY. Premisnya: memilih tempat tinggal adalah keputusan

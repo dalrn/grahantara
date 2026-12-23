@@ -1,5 +1,4 @@
-// Nama kampus dibaca dari web/public/data/kampus.geojson (10 feature),
-// ejaan PERSIS tanpa perubahan.
+// Ejaan harus sama dengan web/public/data/kampus.geojson.
 export const DAFTAR_KAMPUS = [
   "UGM",
   "UNY",
