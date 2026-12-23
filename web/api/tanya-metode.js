@@ -97,11 +97,9 @@ export default async function handler(req, res) {
     b.pertanyaan.length < 1 ||
     b.pertanyaan.length > 200
   ) {
-    res
-      .status(400)
-      .json({
-        galat: "Pertanyaan wajib diisi, panjang 1 sampai 200 karakter.",
-      });
+    res.status(400).json({
+      galat: "Pertanyaan wajib diisi, panjang 1 sampai 200 karakter.",
+    });
     return;
   }
 

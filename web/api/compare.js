@@ -180,21 +180,17 @@ export default async function handler(req, res) {
     x.indikator.length >= 1 &&
     x.indikator.length <= 16;
   if (!valid(b.a)) {
-    res
-      .status(400)
-      .json({
-        galat:
-          "Kawasan A tidak sah: skor/subskor harus 0-100 dan indikator 1-16.",
-      });
+    res.status(400).json({
+      galat:
+        "Kawasan A tidak sah: skor/subskor harus 0-100 dan indikator 1-16.",
+    });
     return;
   }
   if (!valid(b.b)) {
-    res
-      .status(400)
-      .json({
-        galat:
-          "Kawasan B tidak sah: skor/subskor harus 0-100 dan indikator 1-16.",
-      });
+    res.status(400).json({
+      galat:
+        "Kawasan B tidak sah: skor/subskor harus 0-100 dan indikator 1-16.",
+    });
     return;
   }
   const wajib = Object.keys(NAMA_DIMENSI);
