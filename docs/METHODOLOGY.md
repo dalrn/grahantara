@@ -117,8 +117,8 @@ kampus terjangkau bila paling jauh 1.000 m dari halte tujuan.
 
 | Indikator | Bobot | Cara hitung | Sumber |
 |---|---|---|---|
-| A1 harga sewa kos | 0,60 | harga median, arah dibalik | survei lapangan |
-| A2 harga makan | 0,40 | harga median per porsi, arah dibalik | survei lapangan |
+| A1 harga sewa kos | 0,60 | harga median, arah dibalik | survei lapangan dan estimasi |
+| A2 harga makan | 0,40 | harga median per porsi, arah dibalik | estimasi |
 
 Pipeline hanya melaporkan A1 di sekitar kos yang disurvei; nilai di heksagon lain
 adalah estimasi dan perlu dibaca sebagai perkiraan kasar. Harga sulit ditaksir
@@ -134,7 +134,7 @@ satu pun dari faktor itu bersifat spasial.
 |---|---|---|---|
 | M1 kepadatan tempat makan | 0,35 | `1 - exp(-jumlah / 5)` | POI MAPID |
 | M2 keragaman kuliner | 0,20 | indeks Shannon ternormalisasi | POI MAPID |
-| M3 keramaian kawasan | 0,20 | pejalan per 10 menit | survei lapangan |
+| M3 keramaian kawasan | 0,20 | pejalan per 10 menit | estimasi |
 | M4 layanan harian | 0,25 | jumlah kategori hadir dibagi 3 | POI MAPID |
 
 M1, M2, dan M4 dihitung dalam radius 800 m dari titik tengah heksagon, bukan
@@ -285,7 +285,7 @@ buruk padahal yang sebenarnya terjadi adalah kami tidak tahu.
 | Lapisan POI MAPID | tempat makan, minimarket, apotek, warung kelontong |
 | Lapisan non-POI MAPID | cahaya malam 2023, bahaya banjir |
 | Sentinel-2 | NDVI untuk keteduhan |
-| Survei lapangan tim | harga sewa, harga makan, keramaian, kalibrasi jalur pejalan |
+| Survei lapangan tim | harga sewa, kalibrasi lalu lintas dan jalur pejalan |
 
 Seluruh pengambilan data MAPID dilakukan di sisi backend pada tahap pipeline
 offline. Aplikasi web hanya memuat berkas hasil olahan yang statis.

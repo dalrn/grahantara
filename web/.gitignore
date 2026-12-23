@@ -1,15 +1,7 @@
 node_modules/
 dist/
 .vercel/
-dev_server.log
 *.log
-
-# Semua berkas env lokal. .env.example sengaja DIKECUALIKAN karena ia
-# dokumentasi: satu-satunya tempat yang menyebut kunci apa saja yang
-# dibutuhkan proyek ini.
 .env*
 !.env.example
-
-# Artefak verifikasi UI (web/tests/)
 test-results/
-.vercel
