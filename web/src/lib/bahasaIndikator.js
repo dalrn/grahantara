@@ -1,6 +1,7 @@
 /** Menerjemahkan nilai indikator menjadi kalimat untuk pembaca umum. */
 
 import { formatNilai } from "./format.js";
+import { labelEstimasi } from "./kamus.js";
 
 const SATUAN_JELAS = new Set([
   "m",
@@ -160,7 +161,6 @@ export function barisIndikator(kunci, data) {
   return { label, konteks, abstrak };
 }
 
-/** Muatan indikator untuk model bahasa: label dan peringkat, bukan nilai mentah. */
 const SATUAN_HITUNG_AWAM = new Set(["orang/10 menit"]);
 
 function nilaiTeksAwam(data) {
@@ -181,6 +181,7 @@ function nilaiTeksAwam(data) {
   return teks;
 }
 
+/** Muatan indikator untuk model bahasa: label dan peringkat, bukan nilai mentah. */
 export function muatanIndikatorAI(kunci, data, nama) {
   const tersedia =
     data && data.sumber !== "tidak_tersedia" && data.nilai !== null;
@@ -193,7 +194,8 @@ export function muatanIndikatorAI(kunci, data, nama) {
         ? Math.round(data.persentil * 100)
         : null,
     tersedia: Boolean(tersedia),
-    estimasi: tersedia && data.sumber === "model",
+    estimasi:
+      Boolean(tersedia) && labelEstimasi(kunci, data.sumber) === "Estimasi",
     ...(nilaiTeks !== null && nilaiTeks !== undefined ? { nilaiTeks } : {}),
   };
 }

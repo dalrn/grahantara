@@ -1,4 +1,9 @@
-import { NAMA_INDIKATOR, LABEL_SUMBER, KETERANGAN_UKUR } from "../lib/kamus";
+import {
+  NAMA_INDIKATOR,
+  LABEL_SUMBER,
+  KETERANGAN_UKUR,
+  labelEstimasi,
+} from "../lib/kamus";
 import { formatNilai } from "../lib/format";
 import { barisIndikator } from "../lib/bahasaIndikator";
 
@@ -33,14 +38,15 @@ export default function BarisIndikator({ kunci, data, angkaMentah = false }) {
   const persentil = data.persentil ?? null;
   const mentah = formatNilai(data.nilai, data.satuan);
   const { label, konteks, abstrak } = barisIndikator(kunci, data) ?? {};
+  const estimasi = labelEstimasi(kunci, data.sumber);
   const utama = abstrak ? (label ?? mentah) : mentah;
 
   return (
     <div className="py-1.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-slate-200">{nama}</span>
-        {data.sumber === "model" && (
-          <Lencana teks="Estimasi" warna="bg-yellow-700/80 text-yellow-100" />
+        {estimasi && (
+          <Lencana teks={estimasi} warna="bg-yellow-700/80 text-yellow-100" />
         )}
       </div>
       <div className="mt-0.5 text-sm font-medium text-white">

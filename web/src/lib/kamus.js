@@ -69,6 +69,23 @@ export const NAMA_INDIKATOR = {
   W6_integritas_jalur: "Jalur pejalan kaki",
 };
 
+// Indikator yang nilainya diisi estimasi pada data versi 1.0. Field `sumber` di
+// berkas data tidak mencatatnya.
+const STATUS_ESTIMASI = {
+  A1_harga_kos: "Sebagian estimasi",
+  A2_harga_makan: "Estimasi",
+  M2_keragaman: "Sebagian estimasi",
+  M3_keramaian: "Estimasi",
+  W4_banjir: "Sebagian estimasi",
+  W6_integritas_jalur: "Estimasi",
+};
+
+/** "Estimasi", "Sebagian estimasi", atau null. */
+export function labelEstimasi(kunci, sumber) {
+  if (sumber === "model") return "Estimasi";
+  return STATUS_ESTIMASI[kunci] ?? null;
+}
+
 // viirs dan inarisk hanya muncul pada berkas data lama.
 export const LABEL_SUMBER = {
   survei: "Survei lapangan",

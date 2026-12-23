@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 
 import { PanelMotion } from "./Motion";
 
-import { KELOMPOK_INDIKATOR, NAMA_INDIKATOR, DIMENSI_UI } from "../lib/kamus";
+import {
+  KELOMPOK_INDIKATOR,
+  NAMA_INDIKATOR,
+  DIMENSI_UI,
+  labelEstimasi,
+} from "../lib/kamus";
 import { formatNilai, formatSkor, formatCoordinates } from "../lib/format";
 import { warnaTeksSkor } from "../lib/kelas";
 import { bandingColors } from "../design";
@@ -241,12 +246,15 @@ export default function PanelBanding({
       return <span className="italic text-slate-500">tidak ada data</span>;
     const label = labelKualitatif(k, ik);
     const mentah = formatNilai(ik.nilai, ik.satuan);
+    const estimasi = labelEstimasi(k, ik.sumber);
     const utama = satuanAbstrak(ik.satuan) ? (label ?? mentah) : mentah;
     return (
       <>
         <span>{utama}</span>
-        {ik.sumber === "model" && (
-          <span className="ml-1 text-[11px] text-yellow-300">(estimasi)</span>
+        {estimasi && (
+          <span className="ml-1 text-[11px] text-yellow-300">
+            ({estimasi.toLowerCase()})
+          </span>
         )}
         {angkaMentah && satuanAbstrak(ik.satuan) && mentah && (
           <span className="ml-1 text-[11px] text-slate-500">{mentah}</span>

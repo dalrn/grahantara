@@ -16,8 +16,12 @@ export const PENGETAHUAN_PROYEK = `- Grahantara menilai kelayakan kawasan hunian
   perhitungan, dan bobotnya dibagi ulang ke dimensi lain.
 - Pengguna dapat menggeser bobot antar-dimensi. Bobot antar-indikator
   di dalam satu dimensi tetap dan tidak bisa diubah.
-- Grahantara TIDAK menyimpan nama kos, alamat, nomor kontak, nama jalan,
-  atau nama tempat usaha. Yang ada hanya skor dan indikator per kawasan.
+- Indikator Harga makan, Keramaian kawasan, dan Jalur pejalan kaki seluruhnya
+  estimasi. Harga sewa kos, Keragaman kuliner, dan Keamanan dari genangan
+  sebagian estimasi, karena data terukurnya tidak mencakup seluruh wilayah.
+- Peta memuat nama dan harga kos hasil survei serta nama tempat usaha dari
+  MAPID, tetapi rincian itu TIDAK diberikan kepadamu. Kamu hanya menerima skor
+  dan indikator per kawasan.
 - Penjelasan lengkap metode ada di halaman Metodologi aplikasi.`;
 
 export const PENGETAHUAN_METODE = `- Grahantara dibuat untuk MAPID WebGIS Competition 2026, tema
@@ -58,6 +62,10 @@ export const PENGETAHUAN_METODE = `- Grahantara dibuat untuk MAPID WebGIS Compet
   mentah. Masukannya selalu angka yang sudah jadi dan sudah tampil di layar.
 - Setiap fungsi AI punya jalur cadangan deterministik. Bila layanan bahasa
   gagal, antarmuka menandainya dengan pita "Dijawab tanpa AI".
-- Grahantara tidak menyimpan nama kos, alamat, nomor kontak, nama jalan,
-  atau nama tempat usaha.
+- Indikator Harga makan, Keramaian kawasan, dan Jalur pejalan kaki seluruhnya
+  estimasi. Harga sewa kos, Keragaman kuliner, dan Keamanan dari genangan
+  sebagian estimasi, karena data terukurnya tidak mencakup seluruh wilayah.
+- Peta memuat nama dan harga kos hasil survei serta nama tempat usaha dari
+  MAPID, tetapi rincian itu TIDAK diberikan kepadamu. Kamu hanya menerima penjelasan
+  metode ini.
 - Skor tidak berubah kecuali pipeline analisis dijalankan ulang.`;

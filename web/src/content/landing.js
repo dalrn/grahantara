@@ -77,7 +77,7 @@ export const TEKS = {
       connectivity:
         "Jarak ke halte, jumlah rute, dan apakah ada koridor yang benar-benar sampai ke kampusmu.",
       affordability:
-        "Harga kos di sekitar kawasan, bersumber dari survei harga tim di lapangan.",
+        "Harga kos dan harga makan di sekitar kawasan, dari survei tim dan estimasi.",
       amenity:
         "Kepadatan dan keragaman tempat makan, serta layanan harian seperti minimarket dan laundry.",
       walkability:

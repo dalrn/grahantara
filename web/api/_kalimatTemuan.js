@@ -22,7 +22,7 @@ export function kalimatTemuan(t) {
       return `- KEUNGGULAN BERTUMPU SATU HAL: ${t.nama} tergolong kuat (${t.subskor}), tetapi hampir seluruhnya ditopang "${t.penopang}". Tanpa indikator itu nilainya ${t.tanpaPenopang}, di bawah median wilayah ${Math.round(t.medianWilayah)}.`;
 
     case JENIS.BERGANTUNG_TAKSIRAN:
-      return `- BERGANTUNG ANGKA TAKSIRAN: kekuatan ${t.nama} sebagian bersandar pada ${t.indikator.join(", ")}, yang nilainya ditaksir model, bukan diukur langsung.`;
+      return `- BERGANTUNG ANGKA TAKSIRAN: kekuatan ${t.nama} sebagian bersandar pada ${t.indikator.join(", ")}, yang nilainya ditaksir, bukan diukur langsung.`;
 
     case JENIS.SEBARAN_TERBELAH:
       return `- SEBARAN TERBELAH: di dalam ${t.nama}, "${t.tertinggi}" jauh lebih baik daripada "${t.terendah}". Nilai rata-ratanya menyembunyikan perbedaan setajam itu.`;
@@ -37,7 +37,7 @@ export function kalimatTemuan(t) {
       return `- KEUNGGULAN TIPIS: Kawasan ${t.kawasan} unggul pada ${t.nama}, tetapi justru kalah pada ${t.kalahDi} dari ${t.dari} indikator penyusunnya.`;
 
     case JENIS.UNGGUL_DARI_TAKSIRAN:
-      return `- KEUNGGULAN DARI TAKSIRAN: keunggulan Kawasan ${t.kawasan} pada ${t.nama} disumbang ${t.indikator.join(", ")}, yang nilainya ditaksir model, bukan diukur langsung.`;
+      return `- KEUNGGULAN DARI TAKSIRAN: keunggulan Kawasan ${t.kawasan} pada ${t.nama} disumbang ${t.indikator.join(", ")}, yang nilainya ditaksir, bukan diukur langsung.`;
 
     case JENIS.BUKTI_LAPANGAN: {
       const bagian = [];
