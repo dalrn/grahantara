@@ -17,7 +17,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import geopandas as gpd
-import numpy as np
 import pandas as pd
 
 from pipeline.common.cache import cached, interim
@@ -84,7 +83,8 @@ def main(force: bool = False) -> int:
             f"maks {s.max():.2f}"
         )
         print(
-            f"  W4 nilai:      min {(1 - s).min():.2f}, median {(1 - s).median():.2f}, "
+            f"  W4 nilai:      min {(1 - s).min():.2f}, "
+            f"median {(1 - s).median():.2f}, "
             f"maks {(1 - s).max():.2f}"
         )
     print(f"  -> {out_path.name}")

@@ -143,9 +143,9 @@ def ingest_rute(force: bool) -> None:
     print(f"    {len(ids)} relasi ditemukan, mengambil anggota per batch...")
 
     els = []
-    BATCH = 5
-    for i in range(0, len(ids), BATCH):
-        chunk = ids[i : i + BATCH]
+    ukuran_batch = 5
+    for i in range(0, len(ids), ukuran_batch):
+        chunk = ids[i : i + ukuran_batch]
         body = _overpass(f"""
         [out:json][timeout:180];
         relation(id:{",".join(str(x) for x in chunk)});
@@ -156,8 +156,8 @@ def ingest_rute(force: bool) -> None:
     rows = []
     for el in els:
         tags = el.get("tags", {})
-        # A stop is often mapped twice (role=stop and role=platform). Dedupe while
-        # keeping the travel order.
+        # A stop is often mapped twice (role=stop and role=platform). Dedupe
+        # while keeping the travel order.
         seen = set()
         stops = []
         for m in el.get("members", []):

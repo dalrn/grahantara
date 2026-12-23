@@ -4,7 +4,7 @@ import os
 import pathlib
 from functools import lru_cache
 
-from .paths import ROOT, DATA_INTERIM
+from .paths import DATA_INTERIM, ROOT
 
 
 @lru_cache(maxsize=1)

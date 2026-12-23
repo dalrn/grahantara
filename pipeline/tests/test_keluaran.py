@@ -63,11 +63,11 @@ def main(path: Path) -> int:
         "bobot_default" in meta,
         "frontend memakainya sebagai asumsi kalau tidak ada",
     )
-    W = meta.get("bobot_default", {})
+    bobot_dimensi = meta.get("bobot_default", {})
     cek(
         "bobot dimensi berjumlah 1,0",
-        abs(sum(W.values()) - 1.0) < 1e-9,
-        str(sum(W.values())),
+        abs(sum(bobot_dimensi.values()) - 1.0) < 1e-9,
+        str(sum(bobot_dimensi.values())),
     )
 
     salah, terburuk = 0, 0.0
@@ -75,12 +75,13 @@ def main(path: Path) -> int:
         p = x["properties"]
         kosong = set(p.get("dimensi_kosong", []))
         ada = {k: v for k, v in p["subskor"].items() if k not in kosong}
-        tot = sum(W[k] for k in ada)
+        tot = sum(bobot_dimensi[k] for k in ada)
         if tot <= 0:
             hitung = 0.0
         else:
             ls = sum(
-                (W[k] / tot) * np.log(v / 100 + EPS) for k, v in ada.items()
+                (bobot_dimensi[k] / tot) * np.log(v / 100 + EPS)
+                for k, v in ada.items()
             )
             hitung = float(np.clip(100 * np.exp(ls), 0, 100))
         beda = abs(hitung - p["skor"])
@@ -95,7 +96,7 @@ def main(path: Path) -> int:
 
     bocor = 0
     for x in f:
-        for k, v in x["properties"]["indikator"].items():
+        for v in x["properties"]["indikator"].values():
             if v["sumber"] == "tidak_tersedia":
                 if v["nilai"] is not None or v["persentil"] is not None:
                     bocor += 1
@@ -108,7 +109,7 @@ def main(path: Path) -> int:
     )
 
     # Every indicator of an empty dimension must be missing.
-    DIM = {
+    indikator_per_dimensi = {
         "connectivity": [
             "C1_jarak_halte",
             "C2_rute_unik",
@@ -135,7 +136,7 @@ def main(path: Path) -> int:
     for x in f:
         p = x["properties"]
         ind = p["indikator"]
-        for dim, kunci in DIM.items():
+        for dim, kunci in indikator_per_dimensi.items():
             semua_hilang = all(
                 ind[k]["sumber"] == "tidak_tersedia" for k in kunci
             )

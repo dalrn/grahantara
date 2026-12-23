@@ -17,11 +17,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import geopandas as gpd
 import requests
-from shapely.geometry import Point, shape
+from shapely.geometry import shape
 
 from pipeline.common.cache import cached, interim, require_env
 from pipeline.common.geo import CRS_WGS84
-from pipeline.common.paths import study_area
 
 URL = "https://server.mapid.io/web/competition/activities"
 HASHTAG = "cinajawabatak"

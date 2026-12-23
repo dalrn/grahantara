@@ -67,7 +67,8 @@ def main(force: bool = False) -> int:
     tak_dikenal = edges.loc[edges.tekanan.isna(), "highway"]
     if len(tak_dikenal):
         print(
-            f"  PERINGATAN {len(tak_dikenal)} ruas kelas tak dikenal, dilewati: "
+            f"  PERINGATAN {len(tak_dikenal)} "
+            f"ruas kelas tak dikenal, dilewati: "
             f"{set(map(str, tak_dikenal.unique()))}"
         )
     edges = edges[edges.tekanan.notna()].copy()
@@ -107,10 +108,12 @@ def main(force: bool = False) -> int:
     if ada.any():
         s = df.loc[ada, "w5_tekanan"]
         print(
-            f"  tekanan: min {s.min():.2f}, median {s.median():.2f}, maks {s.max():.2f}"
+            f"  tekanan: min {s.min():.2f}, median {s.median():.2f}, "
+            f"maks {s.max():.2f}"
         )
         print(
-            f"  W5:      min {(1 - s).max():.2f} (terbaik) .. {(1 - s).min():.2f} (terburuk)"
+            f"  W5:      min {(1 - s).max():.2f} (terbaik) .. "
+            f"{(1 - s).min():.2f} (terburuk)"
         )
     print(f"  -> {out_path.name}")
     return 0

@@ -96,7 +96,8 @@ def main(force: bool = False) -> int:
     ):
         s = df[col].dropna()
         print(
-            f"  {lbl:16s} median {s.median():8.0f} m   p90 {s.quantile(0.9):8.0f} m   "
+            f"  {lbl:16s} median {s.median():8.0f} m   "
+            f"p90 {s.quantile(0.9):8.0f} m   "
             f"maks {s.max():8.0f} m   kosong {df[col].isna().sum()}"
         )
     print(f"  heksagon dengan halte <=400 m: {(df.c1_jarak_m <= 400).sum()}")

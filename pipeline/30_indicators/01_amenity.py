@@ -7,8 +7,9 @@
     M2 = normalised Shannon entropy over food categories
     M4 = share of pharmacy, minimarket and grocery stall present
 
-MAPID layers overlap: APOTEK lies inside KESEHATAN, and MINIMARKET already holds
-every brand, so only the most specific layers are used. M3 is not computed here.
+MAPID layers overlap: APOTEK lies inside KESEHATAN, and MINIMARKET already
+holds every brand, so only the most specific layers are used. M3 is not
+computed here.
 
 Output: data/interim/amenity.parquet
 """
@@ -72,7 +73,8 @@ def main(force: bool = False) -> int:
     makan = _load("makanan_minuman_2025.geojson")
     in_area = makan[makan.h3_index.isin(set(cells))]
     print(
-        f"  tempat makan {len(makan):5d} total, {len(in_area):5d} di wilayah studi"
+        f"  tempat makan {len(makan):5d} total, "
+        f"{len(in_area):5d} di wilayah studi"
     )
     print(f"    kategori TIPE_2: {dict(in_area['TIPE_2'].value_counts())}")
 
@@ -112,7 +114,8 @@ def main(force: bool = False) -> int:
         punya = set(hit["h3_index"])
         hadir[nama] = [c in punya for c in hadir.index]
         print(
-            f"    heksagon dengan {nama:11s} <= {LAYANAN_RADIUS_M} m: {len(punya):5d}"
+            f"    heksagon dengan {nama:11s} <= {LAYANAN_RADIUS_M} m: "
+            f"{len(punya):5d}"
         )
 
     df["m4_k"] = hadir[list(kategori)].sum(axis=1).values

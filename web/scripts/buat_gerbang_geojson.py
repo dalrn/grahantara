@@ -9,18 +9,21 @@ Inputs:
 Output: web/public/data/kampus_gerbang.geojson
 """
 
-import json, math, sys
+import json
+import math
+import sys
 from collections import defaultdict
+
 import networkx as nx
 
-GERBANG = "reference/kampus_gerbang_103.geojson"
+GERBANG = "reference/kampus_gerbang_10.geojson"
 GRAPH = "data/interim/walk_graph.graphml"
 OUT = "web/public/data/kampus_gerbang.geojson"
 RADIUS_M = 60  # ignore roads further away than this
 
 
 def meters(lon1, lat1, lon2, lat2):
-    R = 6371000.0
+    radius_bumi = 6371000.0
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp = p2 - p1
     dl = math.radians(lon2 - lon1)
@@ -28,7 +31,7 @@ def meters(lon1, lat1, lon2, lat2):
         math.sin(dp / 2) ** 2
         + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     )
-    return 2 * R * math.asin(math.sqrt(a))
+    return 2 * radius_bumi * math.asin(math.sqrt(a))
 
 
 def seg_distance(px, py, ax, ay, bx, by):
@@ -113,7 +116,8 @@ def main():
         p = feat["properties"]
         key = (p["kampus"], p["jalan"])
         if p["jalan"] is None:
-            p["label"] = f"Gerbang {p['kampus']}"
+            urut[key] += 1
+            p["label"] = f"Gerbang {p['kampus']} {urut[key]}"
             continue
         if per_jalan[key] > 1:
             urut[key] += 1
