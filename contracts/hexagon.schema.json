@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://grahantara.mapid.io/contracts/hexagon.schema.json",
   "title": "Grahantara hexagon FeatureCollection",
-  "description": "Kontrak data antara pipeline analisis (Dal) dan WebGIS (Devon). Perubahan pada file ini harus disepakati dua pihak.",
+  "description": "Kontrak data antara pipeline analisis dan WebGIS.",
   "type": "object",
   "required": [
     "type",

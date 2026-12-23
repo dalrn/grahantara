@@ -16,7 +16,7 @@ export const DEFINISI = {
     ukur: "Berapa banyak koridor Trans Jogja berbeda yang bisa dicapai.",
     rumus: "1 - exp(-jumlah rute / 2)",
     cakupan:
-      "Semua halte yang terjangkau jalan kaki 800 m dari pusat kawasan. Koridor yang sama di dua halte dihitung sekali.",
+      "Semua halte yang terjangkau jalan kaki 400 m dari pusat kawasan. Koridor yang sama di dua halte dihitung sekali.",
     arah: "Makin banyak koridor berbeda, makin tinggi nilainya.",
   },
   C3_keterjangkauan_kampus: {

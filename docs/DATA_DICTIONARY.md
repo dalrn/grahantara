@@ -38,8 +38,8 @@ masuk yang berbeda bisa berjarak ratusan meter.
 
 | Kunci | Definisi | Rumus | Sumber | Bobot |
 |---|---|---|---|---|
-| `A1_harga_kos` | Harga sewa bulanan median di sekitar kawasan | harga median, arah dibalik | survei lapangan | 0,60 |
-| `A2_harga_makan` | Harga median per porsi | harga median, arah dibalik | survei lapangan | 0,40 |
+| `A1_harga_kos` | Harga sewa bulanan median di sekitar kawasan | harga median, arah dibalik | survei lapangan dan estimasi | 0,60 |
+| `A2_harga_makan` | Harga median per porsi | harga median, arah dibalik | estimasi | 0,40 |
 
 Pipeline hanya melaporkan `A1` di sekitar kos yang disurvei; nilai lainnya adalah
 estimasi kasar. Harga sulit ditaksir dari lokasi: validasi silang leave-one-out atas label harga
@@ -56,7 +56,7 @@ usia bangunan), dan tidak satu pun faktor itu bersifat spasial.
 |---|---|---|---|---|
 | `M1_kepadatan_makan` | Jumlah tempat makan dalam radius 800 m | `1 - exp(-n/5)` | POI MAPID | 0,35 |
 | `M2_keragaman` | Keragaman jenis tempat makan dalam radius yang sama | indeks Shannon ternormalisasi | POI MAPID | 0,20 |
-| `M3_keramaian` | Cacah pejalan per 10 menit | persentil | survei lapangan | 0,20 |
+| `M3_keramaian` | Cacah pejalan per 10 menit | persentil | estimasi | 0,20 |
 | `M4_layanan_harian` | Kategori layanan harian dalam radius 800 m | `k/3` (apotek, minimarket, warung kelontong) | POI MAPID | 0,25 |
 
 `M1`, `M2`, dan `M4` dihitung dalam radius 800 m dari titik tengah heksagon,
@@ -90,9 +90,9 @@ serta minimarket yang sudah memuat semua merek.
 `W4` dan `W5` menyimpan kebalikan dari hal buruknya, sehingga nilai tinggi
 berarti aman dan tenang. Penamaannya mengikuti arti nilai yang tersimpan.
 
-`W6` seluruhnya hasil model dan diberi penanda "estimasi" di antarmuka. Prediksinya dirata-ratakan berbobot panjang jalan di
-dalam heksagon, sehingga kawasan dinilai dari jalur yang benar-benar dilewati
-pejalan.
+`W6` seluruhnya hasil model dan diberi penanda "estimasi" di antarmuka.
+Prediksinya dirata-ratakan berbobot panjang jalan di dalam heksagon, sehingga
+kawasan dinilai dari jalur yang benar-benar dilewati pejalan.
 
 ### Indeks Integritas, komponen penyusun W6
 

@@ -1,48 +1,43 @@
-# data mentah dan antara - jangan pernah di-commit
-# Seluruh isi data/ diabaikan, bukan hanya subfolder. Sebelumnya hanya tiga
-# subfolder yang tercakup, sehingga berkas yang jatuh di akar data/ lolos dan
-# sempat ter-commit ke GitHub. reference/ adalah tempat masukan hasil kurasi
-# tangan yang memang dilacak git.
-# Awalan "/" mengikat pola ke akar repo. Tanpa itu, "data/" juga cocok dengan
-# web/public/data/ yang justru HARUS di-commit karena itu keluaran yang disajikan
-# frontend.
-/data/
+# Data mentah dan antara. Garis miring di depan membatasi pola ke akar repo,
+# sehingga web/public/data/ tetap dilacak.
+/data/*
 !/data/README.md
 *.parquet
 *.graphml
 *.gpkg
+*.osm.pbf
+cache/
 
-# rahasia
+# Data MAPID dan hasil survei (ketentuan kompetisi)
+reference/mapid/
+reference/Hasil_Survei_BERSIH.xlsx
+kos_koordinat_untuk_dicek.csv
+kos_pengganti_isian.xlsx
+mapid_data.txt
+web/public/data/aktivitas.json
+web/public/data/poi.json
+
+# Rahasia
 .env
 .env.*
 !.env.example
 
-# python
+# Python
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+.ruff_cache/
 .ipynb_checkpoints/
 
-# node
+# Node
 node_modules/
 dist/
 .vercel/
+web/_*.mjs
+web/test-results/
 
-# os
-.DS_Store
-
-# artefak ingest yang besar (cache, bisa diunduh ulang)
-data/*.tif
-*.osm.pbf
-
-# cache unduhan osmnx/overpass
-cache/
-
-# data MAPID, jangan commit (ketentuan kompetisi)
-reference/mapid/
-
-# catatan kerja internal: tidak ikut dipublikasikan
+# Catatan kerja lokal
 CLAUDE.md
 web/CLAUDE.md
 web/UI_UX_NOTES.md
@@ -51,20 +46,7 @@ docs/PIPELINE_LOG.md
 docs/FRONTEND_TASKS.md
 docs/PANDUAN_UJI_PENGGUNA.md
 docs/SURVEI_ANOMALI.md
-docs/MAPID_EXPORT_LIST.md
-docs/MAPID_PENGGUNAAN.md
-docs/MAPID_UNDUH.md
+docs/MAPID_*.md
 
-# berkas kerja sementara di akar
-kos_koordinat_untuk_dicek.csv
-kos_pengganti_isian.xlsx
-mapid_data.txt
-
-# skrip uji sekali pakai
-web/_*.mjs
-web/test-results/
-
-
-# data survei dan turunan MAPID Activities (ketentuan kompetisi)
-reference/Hasil_Survei_BERSIH.xlsx
-web/public/data/aktivitas.json
+# OS
+.DS_Store
