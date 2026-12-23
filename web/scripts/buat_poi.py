@@ -1,31 +1,15 @@
 #!/usr/bin/env python3
-"""Build web/public/data/poi.json -- the eating places and daily services
-behind the Amenity indicators, grouped by the hexagon that contains them.
+"""Build web/public/data/poi.json, the places listed in the detail panel.
 
     python web/scripts/buat_poi.py
 
-WHY THIS EXISTS. The map can already tell a reader that a hexagon scores 83 on
-Fasilitas, but the obvious next question -- "so which eating places, and
-where?" -- had no answer anywhere in the product. This file answers it from
-the SAME MAPID layers the pipeline scores, so the list a user reads can never
-disagree with the number that produced the score.
+Uses the same MAPID layers as pipeline/30_indicators/01_amenity.py, grouped by
+hexagon so the browser needs a single lookup. Lists places inside the cell, while
+M1 and M2 count within 800 m of its centre.
 
-WHY GROUPED BY HEXAGON, AND WHY PYTHON. The detail panel only ever needs the
-POIs of ONE hexagon. Shipping a flat point list would force the browser to
-either load h3-js (a wasm dependency added for one panel) or scan 3,624
-features on every click. Grouping here turns the client lookup into a single
-object key, and lets us drop the geometry envelope entirely.
-
-Membership uses h3.latlng_to_cell at resolution 9 -- the same call, same
-resolution, and same library version the pipeline uses, so a POI lands in the
-same cell the score was computed for.
-
-CAVEAT WORTH KNOWING. M1/M2 count eating places within 800 m of the hexagon
-CENTRE, not strictly inside the hexagon (see 30_indicators/01_amenity.py). This
-file lists what is INSIDE the cell. The two therefore differ on purpose: the
-list answers "what is here", the score answers "what is within walking
-distance". The UI says so, and must keep saying so.
+The output contains MAPID data and is not tracked in git.
 """
+
 import json
 import sys
 from collections import Counter
@@ -40,8 +24,7 @@ HEX_INDEX = AKAR / "reference" / "hex_index.txt"
 
 RES = 9
 
-# Key is deliberately short: this file is downloaded by every user who opens a
-# panel, and the category repeats on all 3,624 records.
+# Short keys keep the download small.
 SUMBER = [
     ("makanan_minuman_2025.geojson", "makan"),
     ("minimarket_2025.geojson", "minimarket"),
@@ -51,7 +34,7 @@ SUMBER = [
 
 
 def rapikan(teks):
-    """MAPID ships ALL CAPS; title-case it so the panel does not shout."""
+    """Title-case MAPID names, which are all capitals."""
     if not isinstance(teks, str):
         return None
     t = " ".join(teks.split())
@@ -63,7 +46,7 @@ def rapikan(teks):
 
 
 def titik(geom):
-    """Return (lon, lat) or None. A few layers ship MultiPoint."""
+    """Return (lon, lat), or None."""
     if not geom:
         return None
     g = geom
@@ -86,8 +69,6 @@ def main() -> int:
     if not HEX_INDEX.exists():
         print(f"  ! {HEX_INDEX} tidak ada", file=sys.stderr)
         return 1
-    # Only cells that are actually in the study area. A POI outside it has no
-    # hexagon to attach to and would just bloat the file.
     sel_studi = {c.strip() for c in HEX_INDEX.read_text().split() if c.strip()}
 
     per_hex: dict[str, list] = {}
@@ -106,15 +87,16 @@ def main() -> int:
                 rusak += 1
                 continue
             lon, lat = p
-            # h3 takes (lat, lng) -- the REVERSE of GeoJSON's [lon, lat].
+            # h3 takes (lat, lng), the reverse of GeoJSON.
             sel = h3.latlng_to_cell(lat, lon, RES)
             if sel not in sel_studi:
                 luar += 1
                 continue
             prop = f.get("properties") or {}
-            rec = {"n": rapikan(prop.get("NAMA")) or "Tanpa nama", "k": kategori}
-            # Subtype only for eating places; the others are described well
-            # enough by the category itself.
+            rec = {
+                "n": rapikan(prop.get("NAMA")) or "Tanpa nama",
+                "k": kategori,
+            }
             if kategori == "makan":
                 t = rapikan(prop.get("TIPE_2"))
                 if t:
@@ -127,7 +109,6 @@ def main() -> int:
             n += 1
         print(f"  {kategori:11s} {n:5d} titik di wilayah studi  ({berkas})")
 
-    # Stable order inside each cell: eating places first, then alphabetical.
     urutan = {"makan": 0, "warung": 1, "minimarket": 2, "apotek": 3}
     for sel in per_hex:
         per_hex[sel].sort(key=lambda r: (urutan.get(r["k"], 9), r["n"]))
@@ -147,15 +128,19 @@ def main() -> int:
         },
         "per_heksagon": per_hex,
     }
-    TUJUAN.write_text(json.dumps(keluaran, ensure_ascii=False), encoding="utf-8")
+    TUJUAN.write_text(
+        json.dumps(keluaran, ensure_ascii=False), encoding="utf-8"
+    )
 
     kb = TUJUAN.stat().st_size / 1024
     cacah = Counter(r["k"] for v in per_hex.values() for r in v)
     print()
-    print(f"  {total} titik di {len(per_hex)} heksagon; {luar} di luar wilayah studi, {rusak} geometri rusak")
+    print(
+        f"  {total} titik di {len(per_hex)} heksagon; {luar} di luar wilayah studi, {rusak} geometri rusak"
+    )
     print(f"  sebaran kategori: {dict(cacah)}")
     isi = sorted((len(v) for v in per_hex.values()), reverse=True)
-    print(f"  titik per heksagon: maks {isi[0]}, median {isi[len(isi)//2]}")
+    print(f"  titik per heksagon: maks {isi[0]}, median {isi[len(isi) // 2]}")
     print(f"  -> {TUJUAN.relative_to(AKAR)} ({kb:.0f} KB)")
     return 0
 

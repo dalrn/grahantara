@@ -1,21 +1,14 @@
 #!/usr/bin/env python3
-"""Download the survey Activities from MAPID (evidence layer, not numbers).
+"""Download the survey activities from MAPID.
 
     python pipeline/00_ingest/04_activities.py [--force]
 
-Per docs/ARCHITECTURE.md these carry no structured numeric fields, so they are
-NOT a source of indicator values. They are photographs and provenance, used to
-back the AI-2 narrative with real evidence for a hexagon.
-
-Two API details that are easy to get wrong, both learned the hard way:
-
-  * `feature` must be a bare GeoJSON Polygon geometry. Passing a Feature wrapper
-    returns HTTP 400 with a misleading message about MultiPolygon.
-  * The payload nests under data.activities, and meta.total carries the true
-    count. len() on the top-level dict gives 1.
+Activities are photographs and notes, not a source of indicator values. The API
+expects `feature` to be a bare Polygon geometry, not a Feature.
 
 Output: data/interim/activities.parquet
 """
+
 import json
 import sys
 from pathlib import Path
@@ -48,12 +41,18 @@ def main(force: bool = False) -> int:
     r = requests.post(
         URL,
         headers={"x-api-key": key, "Content-Type": "application/json"},
-        json={"feature": geom, "start_date": START, "end_date": END,
-              "hashtag": [HASHTAG]},
+        json={
+            "feature": geom,
+            "start_date": START,
+            "end_date": END,
+            "hashtag": [HASHTAG],
+        },
         timeout=120,
     )
     if r.status_code != 200:
-        raise SystemExit(f"Activities API HTTP {r.status_code}: {r.text[:300]}")
+        raise SystemExit(
+            f"Activities API HTTP {r.status_code}: {r.text[:300]}"
+        )
 
     payload = r.json()
     acts = payload["data"]["activities"]
@@ -69,15 +68,17 @@ def main(force: bool = False) -> int:
         pt = shape(g)
         if pt.geom_type != "Point":
             pt = pt.centroid
-        rows.append({
-            "activity_id": a.get("_id"),
-            "title": a.get("title"),
-            "description": a.get("description"),
-            "n_media": len(a.get("medias") or []),
-            "created_at": a.get("created_at"),
-            "user_name": a.get("user_name"),
-            "geometry": pt,
-        })
+        rows.append(
+            {
+                "activity_id": a.get("_id"),
+                "title": a.get("title"),
+                "description": a.get("description"),
+                "n_media": len(a.get("medias") or []),
+                "created_at": a.get("created_at"),
+                "user_name": a.get("user_name"),
+                "geometry": pt,
+            }
+        )
 
     gdf = gpd.GeoDataFrame(rows, geometry="geometry", crs=CRS_WGS84)
     gdf.to_parquet(out)

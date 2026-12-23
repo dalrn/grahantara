@@ -3,25 +3,14 @@
 
     python pipeline/30_indicators/02_w4_banjir.py [--force]
 
-    W4 = 1 - indeks bahaya          (docs/DATA_DICTIONARY.md)
+    W4 = 1 - hazard index, weighted by area
 
-Uses WILAYAH BAHAYA ATAU TERANCAM BANJIR rather than WILAYAH RISIKO BANJIR:
-five hazard classes instead of three, and twice the coverage inside the study
-area (248 vs 118 polygons). The dictionary defines W4 in terms of an "indeks
-BAHAYA", and this is the hazard layer. This replaces InaRISK, so the whole
-indicator now rests on official competition data.
-
-Hazard is area-weighted where a hexagon straddles several polygons, so a cell
-half in a high-hazard zone lands between the two classes rather than taking
-whichever polygon happens to contain its centre.
-
-A hexagon touching NO hazard polygon is NOT scored 0 hazard. The layer maps
-flood-prone areas, not the whole regency, so absence means "not mapped as
-flood-prone", which is unknown rather than safe. Those become tidak_tersedia
-and the weight renormalises within Walkability.
+Hexagons outside every hazard polygon are unmapped rather than safe, so they
+stay empty.
 
 Output: data/interim/w4.parquet
 """
+
 import sys
 from pathlib import Path
 
@@ -37,7 +26,7 @@ from pipeline.common.paths import hex_index, masukan
 
 LAYER = masukan("bahaya_banjir.geojson")
 
-# Five ordinal classes -> hazard index in [0,1].
+# Ordinal hazard class -> index in [0, 1].
 KELAS = {
     "Sangat Rendah": 0.0,
     "Cukup Rendah": 0.25,
@@ -67,12 +56,12 @@ def main(force: bool = False) -> int:
 
     heks = hex_polygons(cells, metric=True)
 
-    # Intersect, then weight each hazard class by the area it covers.
     potong = gpd.overlay(heks, bahaya, how="intersection", keep_geom_type=True)
     potong["luas"] = potong.geometry.area
     potong["tertimbang"] = potong["indeks"] * potong["luas"]
     agg = potong.groupby("h3_index").agg(
-        bobot=("tertimbang", "sum"), luas=("luas", "sum"))
+        bobot=("tertimbang", "sum"), luas=("luas", "sum")
+    )
     agg["indeks_bahaya"] = agg.bobot / agg.luas
 
     df = pd.DataFrame({"h3_index": cells})
@@ -83,15 +72,21 @@ def main(force: bool = False) -> int:
     df.to_parquet(out_path)
 
     ada = df.w4_indeks_bahaya.notna()
-    print(f"  heksagon bersinggungan dengan peta bahaya: {int(ada.sum())} "
-          f"({100 * ada.mean():.1f}%)")
+    print(
+        f"  heksagon bersinggungan dengan peta bahaya: {int(ada.sum())} "
+        f"({100 * ada.mean():.1f}%)"
+    )
     print(f"  tidak terpetakan -> tidak_tersedia: {int((~ada).sum())}")
     if ada.any():
         s = df.loc[ada, "w4_indeks_bahaya"]
-        print(f"  indeks bahaya: min {s.min():.2f}, median {s.median():.2f}, "
-              f"maks {s.max():.2f}")
-        print(f"  W4 nilai:      min {(1-s).min():.2f}, median {(1-s).median():.2f}, "
-              f"maks {(1-s).max():.2f}")
+        print(
+            f"  indeks bahaya: min {s.min():.2f}, median {s.median():.2f}, "
+            f"maks {s.max():.2f}"
+        )
+        print(
+            f"  W4 nilai:      min {(1 - s).min():.2f}, median {(1 - s).median():.2f}, "
+            f"maks {(1 - s).max():.2f}"
+        )
     print(f"  -> {out_path.name}")
     return 0
 

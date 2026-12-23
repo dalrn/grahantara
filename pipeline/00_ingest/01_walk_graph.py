@@ -3,14 +3,12 @@
 
     python pipeline/00_ingest/01_walk_graph.py [--force]
 
-The graph is downloaded for the study area BUFFERED BY 2 KM, not the study area
-itself. Clipping a routing graph to the analysis boundary makes edge hexagons
-look unreachable: a real walking route is allowed to leave the boundary and come
-back, and if the graph stops at the edge, Dijkstra reports no path where a
-walker would simply carry on down the road.
+The area is buffered by 2 km because real walking routes may leave the boundary
+and come back.
 
-Output: data/interim/walk_graph.graphml (WGS84, as OSMnx writes it)
+Output: data/interim/walk_graph.graphml
 """
+
 import sys
 from pathlib import Path
 
@@ -43,13 +41,15 @@ def main(force: bool = False) -> int:
     print(f"  wilayah studi   {area.bounds}")
     print(f"  + buffer {BUFFER_M} m  {buffered.bounds}")
 
-    print("  mengunduh jaringan pejalan kaki dari OSM (bisa beberapa menit)...")
+    print(
+        "  mengunduh jaringan pejalan kaki dari OSM (bisa beberapa menit)..."
+    )
     G = ox.graph_from_polygon(
         buffered,
         network_type="walk",
         simplify=True,
-        retain_all=False,      # drop disconnected islands; they cannot be walked to
-        truncate_by_edge=True, # keep edges that cross the boundary
+        retain_all=False,
+        truncate_by_edge=True,
     )
     print(f"  simpul {G.number_of_nodes():,}  ruas {G.number_of_edges():,}")
 

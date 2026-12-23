@@ -3,14 +3,9 @@
 
     python pipeline/20_network/01_snap.py [--force]
 
-Every later step routes between graph NODES, so each point of interest has to be
-bound to one node exactly once. Doing it here means the expensive nearest-node
-search runs a single time and every indicator agrees on which node represents
-a given hexagon.
-
-Output: data/interim/snap.parquet -- one row per point, with its node id and the
-distance from the true position to that node.
+Output: data/interim/snap.parquet, with each point's node and snap distance.
 """
+
 import sys
 from pathlib import Path
 
@@ -27,15 +22,21 @@ from pipeline.common.paths import REFERENCE, hex_index
 
 def _snap(G, gdf: gpd.GeoDataFrame, kind: str) -> pd.DataFrame:
     g = gdf.to_crs(CRS_UTM49S)
-    nodes, dist = ox.nearest_nodes(G, g.geometry.x, g.geometry.y, return_dist=True)
-    out = pd.DataFrame({
-        "kind": kind,
-        "key": g["key"].astype(str).values,
-        "node": nodes,
-        "snap_m": [round(float(d), 1) for d in dist],
-    })
-    print(f"  {kind:8s} {len(out):5d} titik  snap median {out.snap_m.median():6.1f} m  "
-          f"maks {out.snap_m.max():7.1f} m")
+    nodes, dist = ox.nearest_nodes(
+        G, g.geometry.x, g.geometry.y, return_dist=True
+    )
+    out = pd.DataFrame(
+        {
+            "kind": kind,
+            "key": g["key"].astype(str).values,
+            "node": nodes,
+            "snap_m": [round(float(d), 1) for d in dist],
+        }
+    )
+    print(
+        f"  {kind:8s} {len(out):5d} titik  snap median {out.snap_m.median():6.1f} m  "
+        f"maks {out.snap_m.max():7.1f} m"
+    )
     return out
 
 
@@ -45,8 +46,9 @@ def main(force: bool = False) -> int:
         return 0
 
     print("  memuat graf...")
-    G = ox.project_graph(ox.load_graphml(interim("walk_graph.graphml")),
-                         to_crs=CRS_UTM49S)
+    G = ox.project_graph(
+        ox.load_graphml(interim("walk_graph.graphml")), to_crs=CRS_UTM49S
+    )
 
     frames = []
 
@@ -65,10 +67,10 @@ def main(force: bool = False) -> int:
     frames.append(_snap(G, krl, "krl"))
 
     gates = gpd.read_file(REFERENCE / "kampus_gerbang_10.geojson")
-    # Deduplicate on (osm_node, kampus): two nodes legitimately serve both UGM
-    # and UNY on their shared boundary, and dropping either would remove a real
-    # entrance for one of those campuses.
-    gates = gates.drop_duplicates(subset=["osm_node", "kampus"]).reset_index(drop=True)
+    # Two nodes serve both UGM and UNY, so the campus is part of the key.
+    gates = gates.drop_duplicates(subset=["osm_node", "kampus"]).reset_index(
+        drop=True
+    )
     gates["key"] = gates["kampus"] + "|" + gates["osm_node"].astype(str)
     frames.append(_snap(G, gates, "gerbang"))
 

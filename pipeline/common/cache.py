@@ -1,9 +1,5 @@
-"""Download caching and .env loading.
+"""Step caching and .env loading."""
 
-Ingest steps are slow and rate-limited. Every step writes to data/interim/ and
-skips itself if the output already exists, unless --force is passed. Downstream
-stages get rerun dozens of times; the network should not be hit again for that.
-"""
 import os
 import pathlib
 from functools import lru_cache
@@ -13,11 +9,7 @@ from .paths import ROOT, DATA_INTERIM
 
 @lru_cache(maxsize=1)
 def load_env() -> dict[str, str]:
-    """Read the root .env into os.environ and return it.
-
-    Deliberately does not touch .env.example -- that file is tracked by git and
-    must stay blank.
-    """
+    """Read the root .env into os.environ and return it."""
     env_file = ROOT / ".env"
     found = {}
     if env_file.exists():
@@ -49,8 +41,10 @@ def interim(name: str) -> pathlib.Path:
 
 
 def cached(path: pathlib.Path, force: bool = False) -> bool:
-    """True if `path` already holds a usable result and we should skip."""
+    """Return True if `path` already holds a usable result."""
     if force or not path.exists() or path.stat().st_size == 0:
         return False
-    print(f"  [cache] {path.name} sudah ada, lewati (--force untuk unduh ulang)")
+    print(
+        f"  [cache] {path.name} sudah ada, lewati (--force untuk unduh ulang)"
+    )
     return True
