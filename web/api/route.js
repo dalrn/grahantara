@@ -1,20 +1,6 @@
-// Proksi routing, diletakkan di serverless supaya tidak bergantung pada rate
-// limit server publik dari tiap browser dan hasilnya bisa di-cache di edge.
-
-// Tiap profil punya server sendiri. router.project-osrm.org hanya memuat
-// profil mobil: path /foot/ diterima tapi hasilnya identik dengan /driving/,
-// sehingga rute pejalan ikut mematuhi jalan satu arah dan melewatkan gang
-// tembus. routing.openstreetmap.de memisahkan mesinnya per profil.
-//
-// Catatan: path-nya tetap /route/v1/driving/ untuk SEMUA profil, itu nama
-// path bawaan OSRM, sedangkan profil sebenarnya ditentukan oleh server yang
-// dipanggil (routed-foot / routed-car). Bukan salah tulis.
-//
-// Ruas jalan kaki TIDAK BOLEH jatuh ke routed-car. Profil mobil mematuhi
-// jalan satu arah dan larangan belok, sehingga jarak jalan kaki bisa
-// membengkak berkali-kali lipat (mis. 1,5 km jadi 4,3 km) padahal pejalan
-// bisa lewat. Karena itu kegagalan pada profil foot dijawab sebagai galat,
-// bukan dialihkan ke server mobil.
+// Path tetap /route/v1/driving/ untuk semua profil; profil sebenarnya ditentukan
+// oleh server. Profil foot tidak dialihkan ke routed-car karena mesin mobil
+// mematuhi jalan satu arah.
 const SERVER = {
   foot: "https://routing.openstreetmap.de/routed-foot",
   driving: "https://routing.openstreetmap.de/routed-car",
@@ -29,8 +15,7 @@ function koordinat(teks) {
   const lon = Number(bagian[0]);
   const lat = Number(bagian[1]);
   if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
-  // Tolak titik di luar wilayah studi supaya endpoint ini tidak dipakai
-  // sebagai proksi routing umum.
+  // Tolak titik di luar wilayah studi agar endpoint tidak menjadi proksi umum.
   if (lon < BATAS.lonMin || lon > BATAS.lonMax) return null;
   if (lat < BATAS.latMin || lat > BATAS.latMax) return null;
   return `${lon},${lat}`;
@@ -62,7 +47,6 @@ export default async function handler(req, res) {
     if (j?.code !== "Ok" || !rute?.geometry?.coordinates?.length)
       throw new Error("rute tidak ditemukan");
 
-    // Rute jarang berubah; cache agresif di edge.
     res.setHeader(
       "Cache-Control",
       "public, s-maxage=86400, stale-while-revalidate=604800",
@@ -70,8 +54,6 @@ export default async function handler(req, res) {
     res.status(200).json({
       geometri: rute.geometry.coordinates,
       meter: Math.round(rute.distance),
-      // durasi OSRM demo tidak dapat dipercaya untuk profil foot;
-      // klien menghitung waktu sendiri dari jarak.
     });
   } catch {
     res.status(502).json({ galat: "layanan rute tidak tersedia" });

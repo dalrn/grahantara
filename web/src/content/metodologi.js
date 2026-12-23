@@ -1,18 +1,8 @@
-/**
- * SUMBER TUNGGAL teks panjang halaman Metodologi.
- *
- * Dipisahkan dari komponen karena isinya definisi 16 indikator, kalau
- * ditulis inline, komponennya jadi ribuan baris dan sulit disunting oleh
- * orang yang hanya ingin memperbaiki satu kalimat.
- */
+/** Seluruh teks panjang halaman Metodologi. */
 
 /**
- * Definisi tiap indikator: apa yang diukur, cara hitungnya, cakupan
- * spasialnya, dan arah mana yang lebih baik.
- *
- * `arah` selalu menyebut arti NILAI YANG DISIMPAN, bukan nama indikatornya -
- * penting untuk W5, yang menyimpan `1 - tekanan` sehingga nilai tinggi
- * berarti lalu lintas TENANG, bukan padat.
+ * Definisi tiap indikator. `arah` menyebut arti nilai yang disimpan: W5 menyimpan
+ * `1 - tekanan`, jadi nilai tinggi berarti lalu lintas tenang.
  */
 export const DEFINISI = {
   C1_jarak_halte: {
@@ -30,8 +20,7 @@ export const DEFINISI = {
     arah: "Makin banyak koridor berbeda, makin tinggi nilainya.",
   },
   C3_keterjangkauan_kampus: {
-    ukur:
-      "Apakah koridor yang lewat kawasan ini benar-benar sampai ke kampus, bukan sekadar apakah ada halte di dekatnya.",
+    ukur: "Apakah koridor yang lewat kawasan ini benar-benar sampai ke kampus, bukan sekadar apakah ada halte di dekatnya.",
     rumus:
       "Pergantian koridor paling sedikit menuju kampus: 0 kali → 1,00 / 1 kali → 0,60 / tidak terjangkau → 0,20. Dipakai nilai kampus terbaik.",
     cakupan:
@@ -85,8 +74,7 @@ export const DEFINISI = {
     arah: "Makin ramai, makin tinggi nilainya.",
   },
   M4_layanan_harian: {
-    ukur:
-      "Kelengkapan layanan sehari-hari: apotek, minimarket, dan warung kelontong.",
+    ukur: "Kelengkapan layanan sehari-hari: apotek, minimarket, dan warung kelontong.",
     rumus:
       "Jumlah kategori yang HADIR dibagi 3. Bukan cacah toko, dua minimarket tetap dihitung satu kategori.",
     cakupan: "Radius 800 m dari pusat kawasan.",
@@ -128,8 +116,7 @@ export const DEFINISI = {
     rumus: "1 - tekanan lalu lintas, ditaksir dari kelas jalan.",
     cakupan:
       "Kelas jalan OpenStreetMap di dalam heksagon, dikalibrasi dengan ruas hasil survei lapangan.",
-    arah:
-      "NILAI TINGGI BERARTI LALU LINTAS TENANG, bukan padat, yang disimpan adalah kebalikan tekanan.",
+    arah: "NILAI TINGGI BERARTI LALU LINTAS TENANG, bukan padat, yang disimpan adalah kebalikan tekanan.",
     catatan:
       "Kalibrasinya tegas: seluruh gang yang disurvei tergolong sepi, sementara hampir semua jalan raya tergolong ramai. Kelas jalan memprediksi kepadatan hampir sempurna, dan OpenStreetMap punya kelas jalan untuk seluruh wilayah.",
   },
@@ -143,7 +130,6 @@ export const DEFINISI = {
   },
 };
 
-/** Ringkasan pembuka, tanpa notasi apa pun. */
 export const RINGKASAN = [
   "Grahantara menilai kawasan tempat tinggal di sabuk kampus Sleman, bukan menilai bangunan kos satu per satu.",
   "Wilayah studi dibagi menjadi heksagon seluas sekitar 0,1 km², lalu tiap heksagon dinilai pada empat hal: akses transportasi, biaya, fasilitas, dan kenyamanan berjalan kaki.",
@@ -152,7 +138,6 @@ export const RINGKASAN = [
   "Skor tinggi berarti kawasan itu lebih sesuai dibandingkan kawasan lain di Sleman. Itu peringkat, bukan nilai mutlak, dan bukan jaminan bahwa setiap kos di dalamnya cocok.",
 ];
 
-/** Penjelasan model untuk indikator yang bersumber estimasi. */
 export const PENJELASAN_MODEL = [
   "Ketersediaan jalur pejalan kaki tidak ada sebagai data siap pakai untuk seluruh wilayah: memetakannya berarti menyurvei tiap ruas jalan. Survei tim mencakup 83 ruas, kurang dari satu persen wilayah studi.",
   "Karena itu nilainya ditaksir dari dua hal yang dipunyai OpenStreetMap di seluruh wilayah, kelas jalan, dan lebar jalan bila tercatat, dengan model yang dilatih pada ruas hasil survei.",
@@ -162,10 +147,10 @@ export const PENJELASAN_MODEL = [
   "Indikator ini selalu diberi penanda 'estimasi' di antarmuka. Harga kos, yang diuji dengan cara yang sama, justru TIDAK dimodelkan karena hasilnya lebih buruk daripada menebak rata-rata.",
 ];
 
-/** Label Indonesia untuk nilai enum presisi koordinat kos. */
 export const LABEL_PRESISI = {
   ruas_terkait: "Diambil dari ruas jalan terkait, bukan titik bangunannya",
   pusat_kawasan: "Memakai titik pusat kawasan",
   manual: "Diisi manual oleh tim",
-  nama_kos: "Dipulihkan dari nama kos di catatan survei, bukan direkam saat survei",
+  nama_kos:
+    "Dipulihkan dari nama kos di catatan survei, bukan direkam saat survei",
 };

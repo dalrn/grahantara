@@ -6,8 +6,6 @@ const SARAN = [
   "Data ini dari mana saja?",
 ];
 
-// Logika percakapan (state, kirim, riwayat) tidak diubah; hanya dipindah ke
-// dalam pembungkus pop-up.
 function IsiTanya() {
   const [riwayat, setRiwayat] = useState([]);
   const [pertanyaan, setPertanyaan] = useState("");
@@ -168,8 +166,7 @@ export default function TanyaMetode() {
       >
         Tanya AI
       </button>
-      {/* Selalu ter-mount; saat tertutup hanya disembunyikan, supaya riwayat
-          percakapan tidak hilang saat panel ditutup lalu dibuka lagi. */}
+      {/* Tetap terpasang saat ditutup agar riwayat percakapan tidak hilang. */}
       <div
         id="panel-tanya-metode"
         className={`${buka ? "" : "hidden "}fixed bottom-16 left-4 right-4 z-40 flex max-h-[70vh] flex-col overflow-hidden rounded-xl bg-slate-900/95 text-white shadow-2xl ring-1 ring-slate-700 md:backdrop-blur-sm sm:bottom-auto sm:left-auto sm:top-16 sm:w-[380px]`}

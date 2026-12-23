@@ -7,11 +7,15 @@ import {
 import { temuanKawasan } from "./_temuan.js";
 import { kalimatKonteks, kalimatTemuan } from "./_kalimatTemuan.js";
 
-
 function validasiBentuk(j) {
-  if (!j || !Array.isArray(j.kekuatan) || j.kekuatan.length !== 2 ||
-      !Array.isArray(j.kelemahan) || j.kelemahan.length !== 1 ||
-      typeof j.ringkas !== "string") {
+  if (
+    !j ||
+    !Array.isArray(j.kekuatan) ||
+    j.kekuatan.length !== 2 ||
+    !Array.isArray(j.kelemahan) ||
+    j.kelemahan.length !== 1 ||
+    typeof j.ringkas !== "string"
+  ) {
     return null;
   }
   return {
@@ -24,15 +28,23 @@ function validasiBentuk(j) {
 function fallback(subskor, kosong, msLatensi) {
   const ada = Object.entries(subskor).filter(([k]) => !kosong.has(k));
   const urut = ada.sort((a, b) => b[1] - a[1]);
-  const kekuatan = urut.slice(0, 2).map(([k, n]) =>
-    `${NAMA_DIMENSI[k]} tergolong kuat di kawasan ini, dengan nilai ${Math.round(n)} dari 100.`);
-  const kelemahan = urut.length >= 2
-    ? [`${NAMA_DIMENSI[urut[urut.length - 1][0]]} tergolong lemah, dengan nilai ${Math.round(urut[urut.length - 1][1])} dari 100.`]
-    : [];
+  const kekuatan = urut
+    .slice(0, 2)
+    .map(
+      ([k, n]) =>
+        `${NAMA_DIMENSI[k]} tergolong kuat di kawasan ini, dengan nilai ${Math.round(n)} dari 100.`,
+    );
+  const kelemahan =
+    urut.length >= 2
+      ? [
+          `${NAMA_DIMENSI[urut[urut.length - 1][0]]} tergolong lemah, dengan nilai ${Math.round(urut[urut.length - 1][1])} dari 100.`,
+        ]
+      : [];
   return {
     kekuatan,
     kelemahan,
-    ringkas: "Ringkasan otomatis tanpa AI karena layanan bahasa tidak merespons.",
+    ringkas:
+      "Ringkasan otomatis tanpa AI karena layanan bahasa tidak merespons.",
     sumber: "fallback",
     msLatensi,
   };
@@ -48,7 +60,8 @@ export default async function handler(req, res) {
     res.status(400).json({ galat: "h3_index tidak sah." });
     return;
   }
-  const angkaSah = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 100;
+  const angkaSah = (x) =>
+    typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 100;
   if (!angkaSah(b.skor)) {
     res.status(400).json({ galat: "Skor harus angka 0-100." });
     return;
@@ -59,36 +72,41 @@ export default async function handler(req, res) {
     res.status(400).json({ galat: "Keempat subskor harus angka 0-100." });
     return;
   }
-  // Dimensi yang seluruh indikatornya tidak tersedia ditulis 0 pada skema,
-  // tapi dikeluarkan dari skor. "0" di sini berarti tidak ada data.
-  const kosong = new Set((Array.isArray(b.dimensiKosong) ? b.dimensiKosong : []).filter((k) => wajibSub.includes(k)));
-  if (!Array.isArray(b.indikator) || b.indikator.length < 1 || b.indikator.length > 16) {
+  // Subskor 0 pada dimensi kosong berarti tidak ada data.
+  const kosong = new Set(
+    (Array.isArray(b.dimensiKosong) ? b.dimensiKosong : []).filter((k) =>
+      wajibSub.includes(k),
+    ),
+  );
+  if (
+    !Array.isArray(b.indikator) ||
+    b.indikator.length < 1 ||
+    b.indikator.length > 16
+  ) {
     res.status(400).json({ galat: "Indikator wajib 1-16 butir." });
     return;
   }
 
   const mulai = Date.now();
-  // Model menerima LABEL KUALITATIF dan peringkat, bukan nilai mentah dan
-  // satuan teknis. Selama "43,1 m" atau "23,9 nW/sr/cm2" masuk ke konteks,
-  // model mengulanginya dan keluarannya berbunyi seperti pembacaan instrumen.
-  // Klien mengirim bentuk ini lewat muatanIndikatorAI (lib/bahasaIndikator.js);
-  // bentuk lama tetap diterima sebagai cadangan.
-  const barisIndikator = b.indikator.map((ik) => {
-    const tersedia = ik.tersedia ?? ik.sumber !== "tidak_tersedia";
-    if (!tersedia) return `${ik.nama}: tidak tersedia`;
-    const persentil =
-      typeof ik.persentil === "number"
-        ? Math.round(ik.persentil <= 1 ? ik.persentil * 100 : ik.persentil)
-        : null;
-    const label = ik.label ?? "tidak berlabel";
-    const estimasi =
-      ik.estimasi || ik.sumber === "model" ? " (angka taksiran)" : "";
-    const peringkat =
-      persentil === null
-        ? ""
-        : `, lebih baik daripada ${persentil}% kawasan lain`;
-    return `${ik.nama}: ${label}${peringkat}${estimasi}`;
-  }).join("\n");
+  // Model menerima label kualitatif, bukan nilai mentah.
+  const barisIndikator = b.indikator
+    .map((ik) => {
+      const tersedia = ik.tersedia ?? ik.sumber !== "tidak_tersedia";
+      if (!tersedia) return `${ik.nama}: tidak tersedia`;
+      const persentil =
+        typeof ik.persentil === "number"
+          ? Math.round(ik.persentil <= 1 ? ik.persentil * 100 : ik.persentil)
+          : null;
+      const label = ik.label ?? "tidak berlabel";
+      const estimasi =
+        ik.estimasi || ik.sumber === "model" ? " (angka taksiran)" : "";
+      const peringkat =
+        persentil === null
+          ? ""
+          : `, lebih baik daripada ${persentil}% kawasan lain`;
+      return `${ik.nama}: ${label}${peringkat}${estimasi}`;
+    })
+    .join("\n");
 
   const { konteks, temuan } = temuanKawasan({
     h3Index: b.h3_index,
@@ -102,11 +120,19 @@ export default async function handler(req, res) {
 
   const pengguna = [
     `Skor total: ${Math.round(b.skor)}`,
-    `Subskor: ${wajibSub.map((k) => kosong.has(k)
-      ? `${NAMA_DIMENSI[k]}: tidak tersedia, dikeluarkan dari perhitungan skor`
-      : `${NAMA_DIMENSI[k]} ${Math.round(sub[k])}`).join(" | ")}`,
-    `Bobot: ${wajibSub.filter((k) => !kosong.has(k))
-      .map((k) => `${NAMA_DIMENSI[k]} ${b.bobot?.[k] ?? "-"}`).join(" | ") || "-"}`,
+    `Subskor: ${wajibSub
+      .map((k) =>
+        kosong.has(k)
+          ? `${NAMA_DIMENSI[k]}: tidak tersedia, dikeluarkan dari perhitungan skor`
+          : `${NAMA_DIMENSI[k]} ${Math.round(sub[k])}`,
+      )
+      .join(" | ")}`,
+    `Bobot: ${
+      wajibSub
+        .filter((k) => !kosong.has(k))
+        .map((k) => `${NAMA_DIMENSI[k]} ${b.bobot?.[k] ?? "-"}`)
+        .join(" | ") || "-"
+    }`,
     `Indikator:\n${barisIndikator}`,
     `\nPosisi tiap dimensi di seluruh wilayah studi (konteks):\n${
       konteks.map(kalimatKonteks).join("\n") || "-"

@@ -1,16 +1,7 @@
 import { motion } from "framer-motion";
 import { motionTokens } from "../design";
 
-/**
- * Kartu petunjuk kecil yang menempel pada elemen yang dimaksud.
- *
- * BUKAN modal dan BUKAN overlay gelap: peta tetap bisa dipakai selagi kartu
- * tampil. Itu syaratnya, petunjuk yang memblokir memaksa pengguna membaca
- * sebelum ia punya alasan, dan itu persis yang hendak dihindari.
- *
- * `posisi` menentukan tempat menempelnya, memakai kelas CSS bernama supaya
- * tata letak layar sempit bisa menimpanya di satu tempat.
- */
+/** Kartu petunjuk tanpa overlay; peta tetap dapat dipakai. */
 export default function KartuPetunjuk({
   judul,
   isi,
@@ -39,15 +30,20 @@ export default function KartuPetunjuk({
         </button>
       </div>
       <p className="kartu-petunjuk-isi">{isi}</p>
-      {/* "Lewati semua" HANYA di petunjuk pertama. Labelnya sengaja berbeda
-          jauh dari tombol tutup, supaya pengguna tidak mengira menutup satu
-          kartu akan mematikan seluruh rangkaian. */}
       {onLewatiSemua && (
         <div className="kartu-petunjuk-kaki">
-          <button type="button" className="petunjuk-tombol-utama" onClick={onTutup}>
+          <button
+            type="button"
+            className="petunjuk-tombol-utama"
+            onClick={onTutup}
+          >
             Mengerti
           </button>
-          <button type="button" className="petunjuk-tombol-lewati" onClick={onLewatiSemua}>
+          <button
+            type="button"
+            className="petunjuk-tombol-lewati"
+            onClick={onLewatiSemua}
+          >
             Lewati semua petunjuk
           </button>
         </div>

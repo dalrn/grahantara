@@ -16,11 +16,7 @@ import {
   hitungSemua,
   logSubskorDitekan,
 } from "./lib/mesinSkor";
-import {
-  PENEKANAN,
-  DIMENSI_PENEKANAN,
-  PENEKANAN_KATEGORI,
-} from "./config";
+import { PENEKANAN, DIMENSI_PENEKANAN, PENEKANAN_KATEGORI } from "./config";
 import { DEFINISI_LAPISAN } from "./lib/lapisan";
 import { KELOMPOK_INDIKATOR, NAMA_INDIKATOR, DIMENSI_UI } from "./lib/kamus";
 import { muatanIndikatorAI } from "./lib/bahasaIndikator";
@@ -52,7 +48,6 @@ function lapisanAwal() {
 }
 
 function skorProfilKeBobot(profil, bawaan) {
-  // bobot dari chip berangka 0-100 (mentah), sama dengan state bobot
   const b = profil?.bobot;
   if (!b) return bawaan;
   const salin = { ...bawaan };
@@ -63,7 +58,7 @@ function skorProfilKeBobot(profil, bawaan) {
   return salin;
 }
 
-// metadata.bobot_default datang sebagai pecahan 0-1; ubah ke skala 0-100.
+// metadata.bobot_default berupa pecahan 0-1; state bobot memakai skala 0-100.
 function bobotMetadataKeMentah(meta) {
   const salin = { ...BAWAAN_MENTAH };
   for (const k of ["connectivity", "affordability", "amenity", "walkability"]) {
@@ -73,12 +68,9 @@ function bobotMetadataKeMentah(meta) {
   return salin;
 }
 
-// Kalimat pendek untuk pita di peta: menyebut apa yang dipilih di beranda
-// supaya pilihan itu terasa mendarat, bukan diabaikan.
 function ringkasPrioritas(profil) {
   const dipilih = Array.isArray(profil?.prioritas) ? profil.prioritas : [];
   if (dipilih.length === 0) {
-    // Tanpa prioritas, beranda mengirim bobot BAWAAN, bukan bobot setara.
     return "Kamu belum memilih prioritas, jadi peta memakai bobot bawaan. Atur poin di tab Prioritas untuk menyesuaikan.";
   }
   const nama = dipilih
@@ -99,27 +91,18 @@ const DIMENSI_KUNCI = [
 export default function App() {
   const [tampilan, setTampilan] = useState("beranda");
   const [profilTerakhir, setProfilTerakhir] = useState(null);
-  // Pita yang memberi tahu bahwa pilihan prioritas dari beranda sudah
-  // diterapkan ke slider. Muncul sekali per sesi, lalu bisa ditutup.
   const [pitaPrioritas, setPitaPrioritas] = useState(null);
   const [pitaPernahTampil, setPitaPernahTampil] = useState(false);
   const [fokusPeta, setFokusPeta] = useState(null);
   const [kosRute, setKosRute] = useState(null);
   const [rute, setRute] = useState(null);
   const [gerbangRute, setGerbangRute] = useState(null);
-  // Kampus tujuan panel rute. Dimiliki App supaya popup gerbang bisa tahu
-  // tujuan aktif dan memindahkannya dalam satu aksi {kampus, gerbang}.
   const [kampusRute, setKampusRute] = useState(null);
-  // Indeks ruas rute yang sedang disorot dari daftar langkah di panel rute.
   const [ruasSorot, setRuasSorot] = useState(null);
-  // Pin yang dijatuhkan pengguna lewat klik kanan di peta.
   const [pinJatuh, setPinJatuh] = useState(null);
   const [modePin, setModePin] = useState(false);
-  // Penekanan antar-indikator dari beranda (mis. "makan").
   const [penekanan, setPenekanan] = useState(null);
   const [kategoriPoi, setKategoriPoi] = useState([]);
-  // --- pengenalan progresif -------------------------------------------------
-  // Keadaan yang memicu petunjuk. Semuanya TINDAKAN pengguna, bukan waktu.
   const [petunjukAktif, setPetunjukAktif] = useState(null);
   const [adaDisarankan, setAdaDisarankan] = useState(false);
   const [kawasanDibuka, setKawasanDibuka] = useState(() => new Set());
@@ -140,8 +123,6 @@ export default function App() {
   const [dihitungPada, setDihitungPada] = useState(null);
   const [basemapAktif, setBasemapAktif] = useState(false);
   const [labels, setLabels] = useState(null);
-  // Ambang kuintil skor terkini; dipakai mewarnai angka skor di panel supaya
-  // warnanya selalu sepakat dengan warna heksagon di peta.
   const [ambangSkor, setAmbangSkor] = useState(null);
   const [skorTerkini, setSkorTerkini] = useState(null);
   const [lapisanAktif, setLapisanAktif] = useState(lapisanAwal);
@@ -161,11 +142,6 @@ export default function App() {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // Escape membersihkan pin yang dijatuhkan pengguna, sekaligus menutup
-  // panel rutenya. Pin adalah satu-satunya objek yang dibuat pengguna di
-  // peta, jadi ia butuh cara membatalkan yang tidak menuntut membidik tombol
-  // kecil. Escape tidak menyentuh pilihan kawasan atau mode banding: keduanya
-  // sudah punya tombol tutupnya sendiri yang jelas.
   useEffect(() => {
     const padaTombol = (e) => {
       if (e.key !== "Escape") return;
@@ -182,9 +158,6 @@ export default function App() {
   const klikBanding = (props) => {
     setGalatBanding(null);
     setHasilBanding(null);
-    // Ctrl+klik di peta bisa datang saat mode banding BELUM menyala. Nyalakan
-    // di sini, kalau tidak pilihannya tersimpan tapi panelnya tidak pernah
-    // terbuka dan jalan pintasnya tampak tidak bekerja.
     setHeksagonTerpilih(null);
     setModeBanding(true);
     setPernahBanding(true);
@@ -253,8 +226,7 @@ export default function App() {
       skor: d.skor,
       subskor: d.subskor,
       dimensiKosong: d.dimensi_kosong ?? [],
-      // Label kualitatif + persentil, bukan nilai mentah: lihat alasannya di
-      // muatanIndikatorAI (lib/bahasaIndikator.js).
+      // Kirim label kualitatif, bukan nilai mentah.
       indikator: KELOMPOK_INDIKATOR.flatMap((kel) =>
         kel.kunci.map((k) =>
           muatanIndikatorAI(k, d.indikator?.[k], NAMA_INDIKATOR[k] ?? k),
@@ -290,8 +262,6 @@ export default function App() {
     setRuasSorot(null);
   };
 
-  // Menerima pin APA PUN yang punya `coordinates` dan `nama`: pin kos, pin
-  // yang dijatuhkan pengguna, atau titik lain. rencanaRute hanya butuh itu.
   const mintaRute = (titik) => {
     setPernahRute(true);
     setHeksagonTerpilih(null);
@@ -301,9 +271,7 @@ export default function App() {
     setKosRute(titik);
   };
 
-  // Gerbang dipilih di peta: pindahkan tujuan ke kampus gerbang itu DULU,
-  // lalu pasang gerbangnya, supaya penjaga di PanelRute (gerbang.kampus ===
-  // kampus) lolos dan rute langsung dihitung ke pintu tersebut.
+  // Pindahkan tujuan ke kampus gerbang itu lebih dulu agar diterima PanelRute.
   const pilihGerbang = (g) => {
     setKampusRute(g.kampus);
     setGerbangRute(g);
@@ -316,9 +284,7 @@ export default function App() {
     setGalatBanding(null);
   };
 
-  // Timpaan log-subskor bila pengguna menekankan indikator tertentu.
-  // Dihitung ulang hanya saat penekanan atau datanya berubah, bukan tiap
-  // gerakan slider.
+  // Dihitung ulang hanya saat penekanan atau datanya berubah.
   const timpaL = useRef(null);
   useEffect(() => {
     if (!mesin.current || !penekanan || !PENEKANAN[penekanan]) {
@@ -330,7 +296,6 @@ export default function App() {
     timpaL.current = L ? { [d]: L } : null;
   }, [penekanan, skorTerkini === null]);
 
-  // debounce 120 ms: normalisasi -> hitungSemua -> skorTerkini
   useEffect(() => {
     if (!mesin.current) return;
     clearTimeout(timer.current);
@@ -342,9 +307,6 @@ export default function App() {
     }, 120);
   }, [bobot]);
 
-  // Evaluasi petunjuk. Dijalankan ulang tiap kali keadaan pemicunya berubah,
-  // TIDAK pernah karena timer. Hanya satu petunjuk boleh tampil, dan selama
-  // satu masih tampil, evaluasi berikutnya tidak menggantinya.
   useEffect(() => {
     if (tampilan !== "peta") return;
     if (petunjukAktif) return;
@@ -361,20 +323,27 @@ export default function App() {
       pernahMetodologi,
     });
     if (!p) return;
-    // StrictMode menjalankan efek dua kali, dan setPetunjukAktif belum
-    // tercermin saat jalan kedua. Tanpa penjaga ini satu petunjuk terhitung
-    // tampil dua kali dan anggarannya habis separuh lebih cepat.
+    // StrictMode menjalankan efek dua kali; cegah pencatatan ganda.
     if (sudahDicatat.current === p.id) return;
     sudahDicatat.current = p.id;
     catatTampil(p.id);
     setPetunjukAktif(p);
-    // bedaDariBawaan sengaja tidak jadi dependensi langsung: nilainya
-    // diturunkan dari `bobot`, yang sudah ada di daftar.
+    // bedaDariBawaan diturunkan dari `bobot`, yang sudah ada di daftar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    tampilan, petaSiap, adaDisarankan, kawasanDibuka, pernahBanding,
-    bobot, pernahUbahBobot, kosDibuka, pernahRute, tabRinciDibuka,
-    pernahMetodologi, petunjukAktif, versiPetunjuk,
+    tampilan,
+    petaSiap,
+    adaDisarankan,
+    kawasanDibuka,
+    pernahBanding,
+    bobot,
+    pernahUbahBobot,
+    kosDibuka,
+    pernahRute,
+    tabRinciDibuka,
+    pernahMetodologi,
+    petunjukAktif,
+    versiPetunjuk,
   ]);
 
   const tutupPetunjuk = () => {
@@ -389,10 +358,6 @@ export default function App() {
     resetPetunjuk();
     setPetunjukAktif(null);
     sudahDicatat.current = null;
-    // Status di localStorage saja tidak cukup. Syarat tiap petunjuk juga
-    // membaca keadaan sesi ini, dan sebagian syaratnya hanya benar bagi
-    // pengguna yang belum melakukan apa-apa. Tanpa ini, menekan "Ulangi"
-    // setelah menjelajah tidak memunculkan apa pun.
     setKawasanDibuka(new Set());
     setKosDibuka(false);
     setTabRinciDibuka(false);
@@ -403,18 +368,12 @@ export default function App() {
     setVersiPetunjuk((v) => v + 1);
   };
 
-  // Panel bobot memakai alokasi poin, jadi keempat dimensi selalu disetel
-  // sekaligus sebagai satu objek. Skor memakai bobot RELATIF (w / Sigma-w);
-  // nilai yang disimpan tetap skala 0-100 supaya mesin skor tidak berubah.
   const ubahBobot = (baru) => {
     setPernahUbahBobot(true);
     return setBobot(() => {
       const hasil = {};
       for (const k of DIMENSI_KUNCI) {
-        // TIDAK dibulatkan: bobot dipakai sebagai proporsi (w/sum(w)), dan
-        // pembulatan per dimensi membuat totalnya meleset dari 100 sehingga
-        // panel kiri dan panel kanan menampilkan dua angka berbeda untuk
-        // bobot yang sama. Pembulatan hanya boleh terjadi saat DITAMPILKAN.
+        // Tidak dibulatkan: pembulatan per dimensi membuat totalnya meleset dari 100.
         hasil[k] = Math.max(0, Math.min(100, baru[k] ?? 0));
       }
       return hasil;
@@ -430,8 +389,6 @@ export default function App() {
     Math.abs(bobot.amenity - bobotBawaan.amenity) > 0.5 ||
     Math.abs(bobot.walkability - bobotBawaan.walkability) > 0.5;
 
-  // Panel kawasan dibuka: catat h3-nya (Set, jadi kawasan yang sama dibuka
-  // dua kali tidak dihitung dua).
   const pilihHeksagon = (props) => {
     setHeksagonTerpilih(props);
     if (props?.h3_index) {
@@ -477,10 +434,6 @@ export default function App() {
                 ? profil.kategoriPoi
                 : [];
               setKategoriPoi(kat);
-              // Kalau AI tidak menyimpulkan penekanan tapi pengguna menyebut
-              // jenis tempat tertentu, turunkan penekanannya dari kategori
-              // itu. Tanpa ini "dekat apotek" hanya mengubah daftar di panel
-              // dan sama sekali tidak menggeser peta.
               setPenekanan(
                 profil?.penekanan ??
                   (kat.length ? (PENEKANAN_KATEGORI[kat[0]] ?? null) : null),
@@ -563,8 +516,6 @@ export default function App() {
             >
               Metodologi
             </button>
-            {/* Wajib ada: tanpa ini rangkaian petunjuk tidak bisa didemokan
-                dua kali dan tidak bisa diuji ulang setelah sekali dilihat. */}
             <button
               onClick={ulangiPetunjuk}
               title="Tampilkan ulang petunjuk pengenalan"
@@ -572,10 +523,6 @@ export default function App() {
             >
               Ulangi petunjuk
             </button>
-            {/* Kontrol menjatuhkan pin duduk di baris navigasi, bukan di
-                sudut kanan bawah: di sana ia bertabrakan dengan pita
-                "Bandingkan kawasan" dan popup koordinat. Jalan pintasnya
-                disebut di tooltip tombol ini, sesuai perangkat. */}
             <button
               onClick={() => setModePin((v) => !v)}
               aria-pressed={modePin}
@@ -645,8 +592,6 @@ export default function App() {
                 setLabels(l);
                 if (a) setAmbangSkor(a);
                 if (m) {
-                  // metadata menyediakan bobot bawaan: pakai sebagai nilai awal
-                  // slider dan acuan "Kembalikan bawaan".
                   const b = bobotMetadataKeMentah(m);
                   setBobotBawaan(b);
                   if (!bobotDariMetadata && !profilTerakhir) setBobot(b);
@@ -719,7 +664,6 @@ export default function App() {
                     isi={t.isi}
                     posisi={t.posisi}
                     onTutup={tutupPetunjuk}
-                    // "Lewati semua" HANYA di petunjuk pertama.
                     onLewatiSemua={
                       petunjukAktif.id === "p1_disarankan"
                         ? lewatiSemuaPetunjuk

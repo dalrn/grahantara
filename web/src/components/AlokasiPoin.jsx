@@ -5,12 +5,7 @@ import { DIMENSI_UI } from "../lib/kamus";
 export const TOTAL_POIN = 12;
 export const KOTAK_PER_DIMENSI = 6;
 
-/**
- * Rentang kondisi nyata tiap dimensi di Sleman, dari persentil 5 ke 95
- * subskor (bukan minimum/maksimum, satu kawasan ekstrem akan membuat
- * rentangnya terlihat lebih lebar daripada yang benar-benar dihadapi
- * pengguna).
- */
+/** Persentil 5 sampai 95 subskor tiap dimensi. */
 const RENTANG = {
   connectivity: {
     buruk: "halte 4,5 km, tanpa rute ke kampus",
@@ -30,28 +25,21 @@ const RENTANG = {
   },
 };
 
-/**
- * Alokasi 12 poin ke empat dimensi, enam kotak per dimensi.
- *
- * Sengaja hanya 12 poin untuk 24 kotak: pengguna TIDAK MUNGKIN mengisi
- * semuanya, jadi mengalokasikan berarti benar-benar memilih. Bobot tiap
- * dimensi = kotak/12, rentangnya 8,3% sampai 50%.
- *
- * `nilai` adalah objek {kunci: jumlahKotak}. `onUbah` menerima objek serupa.
- */
+/** Alokasi 12 poin ke empat dimensi. `nilai` berbentuk {kunci: jumlahKotak}. */
 export default function AlokasiPoin({
   nilai,
   onUbah,
   rentang = true,
   pinjamDariLain = false,
-  // Alokasi 12 poin yang paling mendekati bobot bawaan, mis. 5-3-2-2.
-  // Kalau tidak diberikan, pintasan bawaan tidak dirender.
   alokasiBawaan = null,
 }) {
   const [kedip, setKedip] = useState(false);
   const kedipTimer = useRef(null);
 
-  const terpakai = DIMENSI_UI.reduce((a, { kunci }) => a + (nilai[kunci] ?? 0), 0);
+  const terpakai = DIMENSI_UI.reduce(
+    (a, { kunci }) => a + (nilai[kunci] ?? 0),
+    0,
+  );
   const sisa = TOTAL_POIN - terpakai;
 
   const kedipkanSisa = () => {
@@ -66,7 +54,6 @@ export default function AlokasiPoin({
     if (diminta === sekarang) return;
 
     if (diminta < sekarang) {
-      // Menurunkan selalu boleh; poinnya kembali ke jatah.
       onUbah({ ...nilai, [kunci]: diminta });
       return;
     }
@@ -75,9 +62,7 @@ export default function AlokasiPoin({
       onUbah({ ...nilai, [kunci]: diminta });
       return;
     }
-    // Poin tidak cukup. Dengan `pinjamDariLain` (panel peta, yang selalu
-    // dibuka dengan 12 poin terpakai), kekurangannya diambil dari dimensi
-    // terbesar; tanpa itu klik pertama di panel tidak berefek apa pun.
+    // Bila poin habis, ambil kekurangannya dari dimensi terbesar.
     if (pinjamDariLain) {
       const hasil = { ...nilai, [kunci]: diminta };
       let kurang = butuh - sisa;
@@ -96,16 +81,13 @@ export default function AlokasiPoin({
         return;
       }
     }
-    // Isi sebanyak yang mampu, lalu kedipkan penghitung. Tidak diam, tidak
-    // memunculkan pesan error.
     if (sisa > 0) onUbah({ ...nilai, [kunci]: sekarang + sisa });
     kedipkanSisa();
   };
 
   const klikKotak = (kunci, indeks) => {
     const sekarang = nilai[kunci] ?? 0;
-    // Mengklik kotak terakhir yang terisi menurunkannya satu. Ini satu-satunya
-    // jalan menuju 0, jadi harus tetap bekerja di kotak pertama.
+    // Klik pada kotak terisi terakhir menurunkannya satu.
     if (indeks + 1 === sekarang) setelKe(kunci, sekarang - 1);
     else setelKe(kunci, indeks + 1);
   };
@@ -133,21 +115,12 @@ export default function AlokasiPoin({
     onUbah(rata);
   };
 
-  // Pintasan ke alokasi terdekat dengan bobot bawaan. Dalam 12 poin, 40/25/
-  // 20/15 jatuh ke 5-3-2-2 = 41,7/25/16,7/16,7, mendekati, tidak persis.
-  // Labelnya menyebut "mendekati" karena memang begitu adanya.
   const kePendekatanBawaan = () => {
     if (!alokasiBawaan) return;
     onUbah({ ...alokasiBawaan });
   };
 
-  // Persen dibagi POIN TERPAKAI, bukan TOTAL_POIN.
-  //
-  // Skor memakai bobot RELATIF (w/sum w), jadi selama masih ada poin tersisa,
-  // membagi dengan 12 memberi angka yang bukan bobot sebenarnya: alokasi
-  // 5-4-1-1 (11 poin) tampil 42/33/8/8 di sini sementara panel kawasan
-  // menghitung 45/36/9/9. Dua angka untuk bobot yang sama persis. Yang benar
-  // adalah porsi efektifnya, dan itulah yang dipakai mewarnai peta.
+  // Dibagi poin terpakai, bukan total, agar sama dengan bobot efektif.
   const persen = (k) =>
     terpakai > 0 ? Math.round(((nilai[k] ?? 0) / terpakai) * 100) : 0;
 
@@ -163,8 +136,6 @@ export default function AlokasiPoin({
     <div className="alokasi">
       <div className="alokasi-kepala">
         <div>
-          {/* Penghitung sisa SEKALIGUS jadi penjelasan kenapa tombol lanjut
-              belum aktif; tidak ada pesan validasi terpisah. */}
           <span
             className={`alokasi-sisa${kedip ? " is-kedip" : ""}`}
             aria-live="polite"
@@ -175,8 +146,6 @@ export default function AlokasiPoin({
           </span>
         </div>
         <div className="alokasi-pintasan">
-          {/* "Bagi rata" tetap ada sebagai preferensi yang SAH, tapi tidak
-              lagi disebut bawaan: bawaan adalah 40/25/20/15, bukan rata. */}
           <button type="button" className="alokasi-rata" onClick={bagiRata}>
             Bagi rata
           </button>
@@ -224,9 +193,6 @@ export default function AlokasiPoin({
                   />
                 ))}
               </div>
-              {/* Baris rentang hanya relevan di beranda, tempat pengguna
-                  belum melihat petanya. Di panel peta, kondisi nyata sudah
-                  terlihat langsung dari warna heksagon. */}
               {rentang && (
                 <p className="alokasi-rentang">
                   <span>{RENTANG[kunci].buruk}</span>
@@ -241,8 +207,6 @@ export default function AlokasiPoin({
         })}
       </div>
 
-      {/* Catatan tenang, bukan larangan. Muncul sekali, tidak diulang per
-          dimensi dan tidak menghalangi lanjut. */}
       {samaDenganBawaan && (
         <p className="alokasi-catatan">
           Alokasi ini mendekati bobot bawaan, jadi peta hampir sama dengan

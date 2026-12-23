@@ -27,8 +27,6 @@ const ID_LAYER_TITIK = DEFINISI_LAPISAN.filter((d) => d.tersedia).flatMap(
       : [`titik-${d.id}`],
 );
 
-// Ruang yang ditempati panel melayang, agar isi peta tidak tersembunyi di
-// bawah panel bobot (kiri) dan panel kawasan (kanan).
 function paddingPeta() {
   const lebar = window.innerWidth;
   if (lebar < 768) return { top: 70, bottom: 120, left: 20, right: 20 };
@@ -48,8 +46,7 @@ const escapeHTML = (value) =>
       })[char],
   );
 
-// MapLibre kadang menyerahkan geometri sebagai string JSON, dan geometri
-// bisa absen pada beberapa sumber. Selalu kembalikan [lon, lat] berupa angka.
+// MapLibre dapat menyerahkan geometri sebagai string JSON.
 function koordinatFitur(e) {
   let g = e.features?.[0]?.geometry;
   if (typeof g === "string") {
@@ -66,7 +63,6 @@ function koordinatFitur(e) {
 }
 
 function ekspresiWarnaTerkini(ambang) {
-  // Skor hasil hitung klien (feature-state) bila ada, fallback skor bawaan.
   return [
     "step",
     ["coalesce", ["feature-state", "skorHitung"], ["get", "skor"]],
@@ -82,13 +78,7 @@ function ekspresiWarnaTerkini(ambang) {
   ];
 }
 
-/**
- * Tambahkan tautan "Buka di Google Maps" ke isi sebuah popup.
- *
- * Berlaku untuk SEMUA jenis titik (kos, halte, kampus, gerbang, KRL, dan pin
- * yang dijatuhkan pengguna), bukan hanya kos. Dibuat sebagai elemen, bukan
- * string HTML, supaya href-nya tidak pernah lewat jalur innerHTML.
- */
+/** Dibuat sebagai elemen, bukan string HTML, agar href tidak melewati innerHTML. */
 function tambahTautanMaps(popup, coordinates) {
   const url = tautanGoogleMaps(coordinates);
   if (!url) return;
@@ -97,7 +87,6 @@ function tambahTautanMaps(popup, coordinates) {
   const a = document.createElement("a");
   a.href = url;
   a.target = "_blank";
-  // noopener: jangan beri halaman tujuan akses ke window ini.
   a.rel = "noopener noreferrer";
   a.className = "popup-tautan-maps";
   a.textContent = "Buka di Google Maps";
@@ -105,12 +94,8 @@ function tambahTautanMaps(popup, coordinates) {
 }
 
 /**
- * Ekspresi `icon-image` lapisan kampus.
- *
- * Kampus tujuan pengguna memakai sprite tersorot. Dipilih lewat ekspresi atas
- * nama kampus, BUKAN feature-state: MapLibre 4 tidak mendukung feature-state
- * pada properti layout seperti icon-image (alasan yang sama membuat pin kos
- * memakai StyleImage kanvas).
+ * MapLibre 4 tidak mendukung feature-state pada icon-image, jadi sprite dipilih
+ * lewat ekspresi nama kampus.
  */
 function ekspresiIkonKampus(namaSorot) {
   if (!namaSorot) return ["concat", "campus-", ["get", "nama"]];
@@ -132,9 +117,6 @@ function hargaPopup(kos) {
   };
 }
 
-// Pemetaan nilai sumber_harga nyata (metode pengumpulan survei lapangan)
-// ke lencana. Nilai 'model'/'survei' lama dipertahankan untuk kompatibilitas
-// bila pipeline berubah.
 const LENCANA_SUMBER_KOS = {
   model: { teks: "Estimasi", warna: "bg-yellow-700 text-yellow-100" },
   survei: { teks: "Survei lapangan", warna: "bg-slate-500 text-slate-100" },
@@ -214,15 +196,18 @@ export default function PetaHeksagon({
   const pinHover = useRef(null);
   const pinSelected = useRef(null);
   const hexCoordinates = useRef(new Map());
-  // Geometri + pusat tiap heksagon, dan skor terkininya. Dipakai memilih
-  // kawasan terbaik di sekitar kampus tujuan tanpa membaca ulang source peta.
   const geometriHeksagon = useRef(new Map());
   const skorSaatIni = useRef(new Map());
   const indikatorPerH3 = useRef(new Map());
   const popupGerbang = useRef(null);
   const comparisonRef = useRef({ comparisonType, onCompareKos });
   comparisonRef.current = { comparisonType, onCompareKos };
-  const ruteRef = useRef({ onMintaRute, onPilihGerbang, adaRute: false, tujuanRute });
+  const ruteRef = useRef({
+    onMintaRute,
+    onPilihGerbang,
+    adaRute: false,
+    tujuanRute,
+  });
   ruteRef.current = {
     onMintaRute,
     onPilihGerbang,
@@ -235,12 +220,10 @@ export default function PetaHeksagon({
   pinJatuhRef.current = { onPinJatuh, onMintaRute };
   const kosDibukaRef = useRef(onKosDibuka);
   kosDibukaRef.current = onKosDibuka;
-  // Mode menjatuhkan pin dikendalikan induk, supaya tombolnya bisa duduk di
-  // baris navigasi bersama kontrol peta lain. Jalan pintas klik kanan /
-  // tekan lama tetap bekerja tanpa mode ini.
   const modePinRef = useRef(false);
   modePinRef.current = modePin;
-  const setModePin = (v) => onModePin?.(typeof v === "function" ? v(modePinRef.current) : v);
+  const setModePin = (v) =>
+    onModePin?.(typeof v === "function" ? v(modePinRef.current) : v);
   const [loadState, setLoadState] = useState("loading");
   const layerVisibility = useRef(lapisanAktif);
   layerVisibility.current = lapisanAktif;
@@ -260,16 +243,12 @@ export default function PetaHeksagon({
       style: gaya,
       center: fokusRef.current?.pusat ?? [110.403, -7.75],
       zoom: fokusRef.current?.zoom ?? 12,
-      // Batasi kanvas di layar DPR tinggi (2,75 di HP mid-range) dan matikan
-      // cross-fade tile supaya geser/zoom tidak menambah kerja GPU.
+      // Batasi resolusi kanvas untuk menghemat GPU ponsel.
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       fadeDuration: 0,
     });
     peta.current = map;
-    // Kait untuk uji Playwright (tests/ui-*.mjs dan map-symbols-comparison).
-    // Uji-uji itu sudah lama menunggu window.__qaMap yang tidak pernah
-    // di-assign di mana pun, sehingga selalu habis waktu di layer "titik-kos".
-    // Hanya di DEV: jangan bocorkan instance peta ke bundel produksi.
+    // Dipakai uji Playwright; tidak ikut ke bundel produksi.
     if (import.meta.env.DEV) window.__qaMap = map;
     map.addControl(new maplibregl.NavigationControl(), "top-right");
 
@@ -303,14 +282,10 @@ export default function PetaHeksagon({
             { geometry: f.geometry, pusat: polygonCenter(f) },
           ]),
         );
-        // Skor bawaan sebagai nilai awal; efek skorTerkini menimpanya begitu
-        // bobot pengguna dihitung.
         skorSaatIni.current = new Map(
           data.features.map((f) => [f.properties.h3_index, f.properties.skor]),
         );
         const skorArr = data.features.map((f) => f.properties.skor);
-        // Math.min(...arr) menyebar 2.134 argumen; reduce lebih murah dan
-        // tidak berisiko melewati batas argumen.
         let minSkor = Infinity;
         let maksSkor = -Infinity;
         for (const v of skorArr) {
@@ -325,9 +300,7 @@ export default function PetaHeksagon({
           ]),
         );
 
-        // Indikator (16 per heksagon, ~3,3 MB) hanya dipakai panel detail
-        // untuk SATU heksagon. Simpan terpisah dan jangan diserahkan ke
-        // MapLibre, supaya sumber peta tidak menyalin dan menyerikannya.
+        // Indikator disimpan terpisah agar tidak disalin ke sumber peta.
         indikatorPerH3.current = new Map(
           data.features.map((f) => [
             f.properties.h3_index,
@@ -398,8 +371,6 @@ export default function PetaHeksagon({
           },
         });
         if (fokusRef.current) {
-          // Kampus disebut di beranda: langsung perlihatkan kawasan
-          // sekitarnya, bukan seluruh wilayah studi.
           map.jumpTo({
             center: fokusRef.current.pusat,
             zoom: fokusRef.current.zoom,
@@ -409,7 +380,6 @@ export default function PetaHeksagon({
           map.fitBounds(BATAS, { padding: paddingPeta(), duration: 0 });
         }
 
-        // --- layer titik (fetch paralel) ---
         const jumlah = {};
         const hasilFetch = await Promise.allSettled(
           DEFINISI_LAPISAN.filter((d) => d.berkas).map(async (def) => {
@@ -477,9 +447,7 @@ export default function PetaHeksagon({
                   map.addImage(`campus-${name}`, campusImage(name), {
                     pixelRatio: 2,
                   });
-                // Varian tersorot untuk kampus tujuan pengguna. Didaftarkan
-                // sekaligus di sini: menambah gambar setelah layer berjalan
-                // memicu styleimagemissing dan penanda berkedip.
+                // Didaftarkan sekaligus agar penanda tidak berkedip saat kampus tujuan berubah.
                 if (!map.hasImage(`campus-sorot-${name}`))
                   map.addImage(
                     `campus-sorot-${name}`,
@@ -492,8 +460,6 @@ export default function PetaHeksagon({
               id: `titik-${def.id}`,
               type: "symbol",
               source: `titik-${def.id}`,
-              // Halte (566 titik) baru digambar mulai zoom 13; di zoom
-              // kawasan yang lebih jauh ikonnya berdesakan tanpa guna.
               ...(def.id === "halte" ? { minzoom: 13 } : {}),
               layout: {
                 "icon-image": campus
@@ -550,11 +516,8 @@ export default function PetaHeksagon({
               "#192b27",
             ];
           }
-          // Area tap gerbang: lingkaran transparan yang jauh lebih besar
-          // daripada titik visualnya, supaya gerbang masih bisa diketuk di
-          // layar sentuh. Ditaruh TEPAT DI BAWAH visual agar titiknya tetap
-          // terlihat. Opacity 0.01, bukan 0: layer dengan opacity 0 dilewati
-          // queryRenderedFeatures, dan guard klik mengandalkannya.
+          // Area ketuk transparan yang lebih besar dari titiknya. Opasitas 0.01 karena lapisan
+          // beropasitas 0 dilewati queryRenderedFeatures.
           if (def.id === "gerbang") {
             map.addLayer({
               id: "titik-gerbang-hit",
@@ -596,7 +559,6 @@ export default function PetaHeksagon({
             map.setLayoutProperty(`titik-${def.id}`, "visibility", "none");
           }
         }
-        // Campus labels take priority over dense bus stops; kos remain clickable on top.
         if (map.getLayer("titik-kampus")) map.moveLayer("titik-kampus");
         if (map.getLayer("titik-kos")) map.moveLayer("titik-kos");
         onJumlahLapisan(jumlah);
@@ -618,28 +580,11 @@ export default function PetaHeksagon({
         return true;
       } catch (error) {
         if (!disposed && error.name !== "AbortError") setLoadState("error");
-        // Kembalikan false, jangan menelan kegagalan diam-diam: pemanggil
-        // perlu tahu supaya boleh mencoba lagi. AbortError termasuk gagal -
-        // justru itu kasus yang paling sering terjadi di StrictMode.
         return false;
       }
     };
-    // Peta pernah macet di kartu "Menyiapkan peta kawasan..." pada 3 dari 4
-    // pemuatan, tanpa satu pun layer terbentuk dan tanpa pesan galat.
-    //
-    // Sebabnya dua peristiwa yang sama-sama bisa tidak pernah datang:
-    //   - `isStyleLoaded()` tetap false SELAMANYA begitu permintaan sprite,
-    //     glyph, atau style.json dibatalkan, walau style sudah punya layer
-    //     lengkap. Di StrictMode pembongkaran mount pertama membatalkan
-    //     permintaan milik mount kedua, jadi ini rutin terjadi di dev.
-    //   - `once("load")` hanya menyala sekali dan tidak menyala lagi bila
-    //     style sudah selesai sebelum handler terdaftar.
-    //
-    // Jadi jangan bergantung pada satu peristiwa: coba langsung, lalu tunggu
-    // "load" SEKALIGUS "styledata" sebagai jaring pengaman. Syaratnya cukup
-    // "style sudah punya layer", karena hanya itu yang dibutuhkan
-    // addSource/addLayer. Pola ini sama dengan yang sudah terbukti di
-    // PetaHero.jsx; di sana sudah diperbaiki, di sini belum.
+    // `isStyleLoaded()` dan "load" sama-sama bisa tidak pernah terpenuhi bila permintaan
+    // style dibatalkan, jadi cukup tunggu sampai style punya lapisan.
     let sudahMuat = false;
     let percobaan = 0;
     let ulangTimer = null;
@@ -647,18 +592,9 @@ export default function PetaHeksagon({
       if (sudahMuat || disposed) return;
       if (!map.getStyle()?.layers?.length) return;
       sudahMuat = true;
-      // Kalau muatData GAGAL, lepas kembali kuncinya supaya `styledata`
-      // berikutnya boleh mencoba lagi. Tanpa ini peta terjebak permanen:
-      // `sudahMuat` sudah true padahal tidak ada satu pun source terbentuk,
-      // jadi setiap percobaan berikutnya ditolak dan kartu "Menyiapkan peta"
-      // tidak pernah hilang. Terpantau pada 3 dari 6 pemuatan.
       muatData().then((berhasil) => {
         if (berhasil || disposed) return;
-        // Jangan hanya menunggu `styledata` berikutnya: setelah permintaan
-        // dibatalkan, peristiwa itu belum tentu datang lagi, dan peta
-        // terjebak di kartu "Menyiapkan peta" sampai pengguna memuat ulang.
-        // Jadwalkan percobaan ulang sendiri, dengan jeda naik (300/900/2700
-        // ms) supaya kegagalan menetap tidak berubah jadi perulangan panas.
+        // Coba ulang dengan jeda naik; "styledata" belum tentu datang lagi.
         sudahMuat = false;
         if (percobaan >= 3) return;
         const jeda = 300 * 3 ** percobaan;
@@ -670,7 +606,6 @@ export default function PetaHeksagon({
     map.on("load", muatSekali);
     map.on("styledata", muatSekali);
 
-    // popup titik (handler didaftarkan lebih dulu)
     map.on("touchstart", "titik-kos", (e) => {
       cancelHold();
       if (e.originalEvent.touches.length !== 1 || !e.features?.length) return;
@@ -709,8 +644,6 @@ export default function PetaHeksagon({
         e.originalEvent.preventDefault();
     });
     for (const def of DEFINISI_LAPISAN.filter((d) => d.tersedia)) {
-      // Gerbang: seluruh interaksi lewat layer hit yang lebih besar. Satu
-      // tap tetap satu popup karena hanya satu layer yang punya handler.
       const idVisual = `titik-${def.id}`;
       const idHit = def.id === "gerbang" ? "titik-gerbang-hit" : null;
       const idInteraksi = idHit ?? idVisual;
@@ -725,8 +658,6 @@ export default function PetaHeksagon({
         const top = map.queryRenderedFeatures(e.point, {
           layers: ID_LAYER_TITIK.filter((id) => map.getLayer(id)),
         })[0];
-        // Titik teratas boleh layer visual gerbang (tepat di titik) atau
-        // layer hit-nya (di sekitarnya).
         if (top && top.layer.id !== idVisual && top.layer.id !== idHit) return;
         const feature = e.features[0];
         const kosData = {
@@ -785,10 +716,8 @@ export default function PetaHeksagon({
               : null;
           isi = `<div class="text-sm"><b>${p.nama}</b><br/><span class="text-slate-400">Koridor: ${teksKoridor ?? "tidak tercatat"}</span></div>`;
         } else if (def.id === "gerbang") {
-          // Label sudah memuat kampus + jalan terdekat; tidak perlu diulang.
           isi = `<div class="text-sm"><b>${escapeHTML(String(p.label ?? `Gerbang ${p.kampus}`))}</b></div>`;
         } else if (def.id === "krl") {
-          // berkas KRL hanya memuat nama, jangan mengarang isi lain.
           isi = `<div class="text-sm"><b>${p.nama}</b></div>`;
         } else {
           const { harga } = hargaPopup(p);
@@ -833,12 +762,6 @@ export default function PetaHeksagon({
             popup.remove();
           });
           content.append(tombolRute);
-          // TIDAK ADA tombol "Bandingkan kos ini" di sini. Membandingkan
-          // butuh DUA kos, jadi tombol di popup satu kos menjanjikan sesuatu
-          // yang belum bisa terjadi dan memaksa pengguna menebak langkah
-          // berikutnya. Jalurnya lewat mode Bandingkan di navigasi, yang
-          // memang menuntun memilih dua. Pintasannya tetap ada
-          // (Ctrl+klik / tekan lama), disebut di panel Lapisan.
         }
         if (def.id === "gerbang") {
           const content = popup
@@ -846,8 +769,6 @@ export default function PetaHeksagon({
             .querySelector(".maplibregl-popup-content");
           const aktif = ruteRef.current.adaRute;
           const tujuan = ruteRef.current.tujuanRute;
-          // Gerbang milik kampus lain: tombol memindahkan tujuan sekaligus
-          // (satu klik), bukan diam-diam diabaikan.
           const beda = aktif && tujuan && p.kampus !== tujuan;
           const tombol = document.createElement("button");
           tombol.type = "button";
@@ -871,13 +792,10 @@ export default function PetaHeksagon({
             });
           content.append(tombol);
         }
-        // Semua jenis titik dapat tautan ini, bukan hanya kos. Ditaruh
-        // paling akhir supaya selalu jadi baris terbawah popup.
         tambahTautanMaps(popup, koordinatFitur(e));
       });
       map.on("mousemove", idInteraksi, (e) => {
         if (def.id === "gerbang" && e.features?.length) {
-          // Nama gerbang muncul saat hover, tanpa perlu diklik.
           const g = e.features[0].properties;
           const teks = String(g.label ?? `Gerbang ${g.kampus}`);
           if (!popupGerbang.current) {
@@ -922,21 +840,13 @@ export default function PetaHeksagon({
       });
     }
 
-    // Klik kanan di mana pun: jatuhkan satu pin. Pin ini bisa dipakai untuk
-    // rute ke kampus dan dibuka di Google Maps, sama seperti pin kos, jadi
-    // fitur rute tidak lagi terbatas pada 31 kos hasil survei.
-    //
-    // Handler `contextmenu` untuk "titik-kos" sudah ada (menahan menu saat
-    // tekan-lama di ponsel) dan didaftarkan lebih dulu, jadi yang ini hanya
-    // menangani klik kanan di luar pin kos.
     map.on("contextmenu", (e) => {
       const diAtasTitik = map.queryRenderedFeatures(e.point, {
         layers: ID_LAYER_TITIK.filter((id) => map.getLayer(id)),
       });
       if (diAtasTitik.length) return;
       const c = [e.lngLat.lng, e.lngLat.lat];
-      // Di luar wilayah studi tidak ada skor kawasan, jadi pin di sana
-      // menyesatkan. Batasnya sama dengan BATAS peta.
+      // Tidak ada skor di luar wilayah studi.
       if (
         c[0] < BATAS[0][0] ||
         c[0] > BATAS[1][0] ||
@@ -956,9 +866,7 @@ export default function PetaHeksagon({
         )
         .addTo(map);
       activePopup = popup;
-      const isi = popup
-        .getElement()
-        .querySelector(".maplibregl-popup-content");
+      const isi = popup.getElement().querySelector(".maplibregl-popup-content");
       const tombol = document.createElement("button");
       tombol.type = "button";
       tombol.className =
@@ -998,9 +906,6 @@ export default function PetaHeksagon({
       map.getCanvas().style.cursor = "";
     });
     map.on("click", "heksagon-isi", (e) => {
-      // Mode menjatuhkan pin menyala: klik biasa menaruh pin, bukan memilih
-      // kawasan. Mode mati sendiri setelah satu pin, supaya pengguna tidak
-      // terjebak di dalamnya.
       if (modePinRef.current) {
         const c = [e.lngLat.lng, e.lngLat.lat];
         pinJatuhRef.current.onPinJatuh?.({
@@ -1011,7 +916,7 @@ export default function PetaHeksagon({
         setModePin(false);
         return;
       }
-      // klik titik tidak boleh memicu seleksi heksagon
+      // Klik pada titik tidak boleh memilih heksagon di bawahnya.
       if (e.originalEvent && ID_LAYER_TITIK.length) {
         const titik = map.queryRenderedFeatures(e.point, {
           layers: ID_LAYER_TITIK.filter((id) => map.getLayer(id)),
@@ -1020,17 +925,13 @@ export default function PetaHeksagon({
       }
       if (!e.features?.length) return;
       const id = e.features[0].properties.h3_index;
-      // Ctrl/Cmd+klik membandingkan kawasan TANPA perlu masuk mode banding
-      // lebih dulu. Sebelumnya jalan pintas ini hanya bekerja untuk pin kos,
-      // padahal panel Lapisan dan pita mode banding sama-sama menyebutnya
-      // sebagai pintasan perbandingan kawasan.
       const pintasBanding =
         Boolean(e.originalEvent?.ctrlKey || e.originalEvent?.metaKey) &&
         comparisonRef.current.comparisonType !== "kos";
       if (modeRef.current || pintasBanding) {
         if (comparisonRef.current.comparisonType === "kos" && !pintasBanding)
           return;
-        // MapLibre menyerikan objek bersarang jadi string JSON; pulihkan.
+        // MapLibre menyerikan objek bersarang menjadi string JSON.
         const props = { ...e.features[0].properties };
         if (typeof props.subskor === "string") {
           try {
@@ -1039,15 +940,12 @@ export default function PetaHeksagon({
             props.subskor = null;
           }
         }
-        // indikator disimpan di luar sumber peta.
         props.indikator = indikatorPerH3.current.get(id) ?? null;
         const koordBanding = hexCoordinates.current.get(id);
         onPilihBanding({
           ...props,
           h3_index: id,
           coordinates: koordBanding,
-          // Nama desa/kelurahan dari basemap; koordinat tidak berarti apa-apa
-          // bagi pembaca.
           namaTempat: namaTempatTerdekat(map, koordBanding),
         });
         return;
@@ -1060,7 +958,6 @@ export default function PetaHeksagon({
       }
       terpilihId.current = id;
       map.setFeatureState({ source: "heksagon", id }, { terpilih: true });
-      // MapLibre menyerikan objek bersarang jadi string JSON; pulihkan.
       const props = { ...e.features[0].properties };
       let galat = false;
       if (typeof props.subskor === "string") {
@@ -1095,9 +992,6 @@ export default function PetaHeksagon({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Beranda mengirim kampus baru: geser kamera ke kawasan sekitarnya.
-  // Efek inisialisasi peta hanya berjalan sekali, jadi perpindahan dari
-  // beranda ke peta pada sesi yang sama ditangani di sini.
   const fokusTerakhir = useRef(null);
   useEffect(() => {
     const map = peta.current;
@@ -1113,8 +1007,6 @@ export default function PetaHeksagon({
     });
   }, [fokus, loadState]);
 
-  // Gambar rute kos -> kampus. Sumber dibuat sekali lalu datanya diganti,
-  // supaya tidak menambah/menghapus layer setiap kali rute berubah.
   useEffect(() => {
     const map = peta.current;
     if (!map || loadState === "loading" || loadState === "error") return;
@@ -1122,9 +1014,6 @@ export default function PetaHeksagon({
     const kosong = { type: "FeatureCollection", features: [] };
     if (!map.getSource("rute")) {
       map.addSource("rute", { type: "geojson", data: kosong });
-      // Casing gelap di bawah kedua warna rute. Garis kuning jalan kaki
-      // nyaris tidak terlihat di atas heksagon kuning-zaitun tanpa ini.
-      // Satu layer untuk kedua moda: warnanya sama, jadi tidak perlu dipisah.
       map.addLayer({
         id: "rute-casing",
         type: "line",
@@ -1132,30 +1021,12 @@ export default function PetaHeksagon({
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
           "line-color": ruteColors.casing,
-          "line-width": [
-            "interpolate",
-            ["linear"],
-            ["zoom"],
-            11,
-            6,
-            16,
-            10,
-          ],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 11, 6, 16, 10],
           "line-opacity": 0.75,
         },
       });
-      // line-dasharray tidak menerima ekspresi data, jadi ruas bus dan ruas
-      // jalan kaki dipisah menjadi dua layer dengan filter.
-      //
-      // Lebar tiap layer naik saat ruasnya disorot dari daftar langkah
-      // (feature-state `sorot`), supaya hubungan baris <-> garis terbaca
-      // tanpa teks apa pun.
-      //
-      // Susunannya SATU `interpolate` zoom dengan `case` di tiap perhentian,
-      // bukan `case` yang membungkus dua `interpolate`: MapLibre menolak
-      // ekspresi dengan lebih dari satu subekspresi zoom ("Only one
-      // zoom-based step or interpolate subexpression may be used"), dan
-      // layernya gagal dibuat sama sekali.
+      // line-dasharray tidak menerima ekspresi data, jadi bus dan jalan kaki dipisah
+      // menjadi dua lapisan. MapLibre hanya mengizinkan satu interpolate zoom per ekspresi.
       const lebarRute = (dasar, sorot) => {
         const pada = (i) => [
           "case",
@@ -1200,15 +1071,12 @@ export default function PetaHeksagon({
     }
 
     const features = rute.ruas
-      // Indeks asli disimpan SEBELUM filter: rute.langkah[i] harus sejajar
-      // dengan ruas ke-i, dan menyaring dulu akan menggeser penomorannya.
+      // Simpan indeks sebelum filter agar sejajar dengan rute.langkah.
       .map((r, i) => ({ ...r, indeks: i }))
       .filter((r) => Array.isArray(r.geometri) && r.geometri.length >= 2)
       .map((r) => ({
         type: "Feature",
-        // `id` wajib ada di level fitur (bukan properties) supaya
-        // setFeatureState bisa menargetkannya. Indeksnya sejajar dengan
-        // rute.langkah, jadi baris ke-i di panel menyorot ruas ke-i.
+        // `id` di tingkat fitur diperlukan oleh setFeatureState.
         id: r.indeks,
         properties: { mode: r.mode, indeks: r.indeks },
         geometry: { type: "LineString", coordinates: r.geometri },
@@ -1218,16 +1086,12 @@ export default function PetaHeksagon({
       features,
     });
 
-    // Perlihatkan seluruh rute.
-    // Hanya koordinat yang benar-benar berupa angka; satu NaN saja membuat
-    // fitBounds melempar dan menjatuhkan seluruh aplikasi.
+    // Satu koordinat NaN membuat fitBounds gagal.
     const semua = features
       .flatMap((f) => f.geometry.coordinates)
       .filter(
         (c) =>
-          Array.isArray(c) &&
-          Number.isFinite(c[0]) &&
-          Number.isFinite(c[1]),
+          Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1]),
       );
     if (semua.length >= 2) {
       const b = semua.reduce(
@@ -1251,13 +1115,7 @@ export default function PetaHeksagon({
     }
   }, [rute, loadState]);
 
-  // Kampus tujuan disorot, dan kawasan terbaik di sekitarnya diberi garis
-  // kuning. Keduanya bergantung pada `fokus`, jadi satu efek saja.
-  //
-  // "Terbaik di sekitar" sengaja RELATIF terhadap tetangga kampus itu, bukan
-  // ambang skor global: di sekitar kampus yang kawasannya rata-rata lemah,
-  // ambang global tidak akan menyorot apa pun dan pengguna kehilangan
-  // petunjuk justru di tempat yang paling ia butuhkan.
+  // Kawasan terbaik dinilai relatif terhadap tetangga kampus, bukan ambang global.
   useEffect(() => {
     const map = peta.current;
     if (!map || loadState === "loading" || loadState === "error") return;
@@ -1273,10 +1131,6 @@ export default function PetaHeksagon({
     const kosong = { type: "FeatureCollection", features: [] };
     if (!map.getSource("disarankan")) {
       map.addSource("disarankan", { type: "geojson", data: kosong });
-      // Casing gelap DI BAWAH garis kuning, alasan yang sama dengan garis
-      // rute: kuning #f0d45e di atas isi heksagon kelas tengah (yang juga
-      // #f0d45e) berkontras 1,00:1, benar-benar tidak terlihat. Dengan alas
-      // gelap, garisnya terbaca di atas kelas warna apa pun.
       map.addLayer({
         id: "disarankan-casing",
         type: "line",
@@ -1299,8 +1153,6 @@ export default function PetaHeksagon({
           "line-opacity": 1,
         },
       });
-      // Di atas heksagon tapi DI BAWAH lapisan titik, supaya garisnya tidak
-      // menutupi penanda kampus dan pin kos.
       const diBawah = ID_LAYER_TITIK.find((id) => map.getLayer(id));
       if (diBawah) {
         map.moveLayer("disarankan-casing", diBawah);
@@ -1314,15 +1166,13 @@ export default function PetaHeksagon({
       return;
     }
 
-    // Tetangga dalam radius sekitar 1,5 km dari kampus, sejalan dengan
-    // ZOOM_KAMPUS yang memperlihatkan kawasan seluas itu.
     const [lonK, latK] = fokus.pusat;
     const dekat = [];
     for (const [h3, info] of geometriHeksagon.current) {
       const skor = skorSaatIni.current?.get(h3);
       if (!Number.isFinite(skor) || !info.pusat) continue;
-      // Derajat -> meter kasar; cukup untuk menyaring radius.
-      const dx = (info.pusat[0] - lonK) * 111320 * Math.cos((latK * Math.PI) / 180);
+      const dx =
+        (info.pusat[0] - lonK) * 111320 * Math.cos((latK * Math.PI) / 180);
       const dy = (info.pusat[1] - latK) * 110540;
       const jarak = Math.hypot(dx, dy);
       if (jarak <= 1500) dekat.push({ h3, skor, geometry: info.geometry });
@@ -1332,8 +1182,6 @@ export default function PetaHeksagon({
       map.getSource("disarankan").setData(kosong);
       return;
     }
-    // Sepertiga teratas di sekitar kampus itu, maksimal lima, dan hanya yang
-    // benar-benar di atas median tetangganya.
     dekat.sort((a, b) => b.skor - a.skor);
     const median = dekat[Math.floor(dekat.length / 2)].skor;
     const pilih = dekat
@@ -1350,8 +1198,6 @@ export default function PetaHeksagon({
     });
   }, [fokus, loadState, skorTerkini]);
 
-  // Pin yang dijatuhkan pengguna lewat klik kanan. Satu source + satu layer,
-  // datanya diganti saat pinnya berpindah; tidak menambah/menghapus layer.
   useEffect(() => {
     const map = peta.current;
     if (!map || loadState === "loading" || loadState === "error") return;
@@ -1364,15 +1210,7 @@ export default function PetaHeksagon({
         type: "circle",
         source: "pin-jatuh",
         paint: {
-          "circle-radius": [
-            "interpolate",
-            ["linear"],
-            ["zoom"],
-            11,
-            6,
-            16,
-            9,
-          ],
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 6, 16, 9],
           "circle-color": "#f8fafc",
           "circle-stroke-width": 3,
           "circle-stroke-color": "#0b1b16",
@@ -1395,9 +1233,6 @@ export default function PetaHeksagon({
     });
   }, [pinJatuh, loadState]);
 
-  // Sorot satu ruas rute saat barisnya disentuh di panel. Lewat
-  // feature-state, bukan menulis ulang source: datanya tidak berubah, hanya
-  // tampilannya.
   useEffect(() => {
     const map = peta.current;
     if (!map?.getSource("rute")) return;
@@ -1410,7 +1245,6 @@ export default function PetaHeksagon({
     }
   }, [ruasSorot, rute]);
 
-  // visibilitas layer titik mengikuti lapisanAktif
   useEffect(() => {
     const map = peta.current;
     if (!map) return;
@@ -1418,14 +1252,12 @@ export default function PetaHeksagon({
       if (!map.getLayer(`titik-${def.id}`)) continue;
       const visibilitas = lapisanAktif[def.id] ? "visible" : "none";
       map.setLayoutProperty(`titik-${def.id}`, "visibility", visibilitas);
-      // Area tap gerbang ikut toggle yang sama dengan titik visualnya.
       if (def.id === "gerbang" && map.getLayer("titik-gerbang-hit")) {
         map.setLayoutProperty("titik-gerbang-hit", "visibility", visibilitas);
       }
     }
   }, [lapisanAktif]);
 
-  // sorotan banding A/B lewat feature-state (modeBanding via ref, klik pakai nilai terbaru)
   const modeRef = useRef(modeBanding);
   const pilihanRef = useRef(pilihanBanding);
   const bandingAId = useRef(null);
@@ -1502,7 +1334,6 @@ export default function PetaHeksagon({
     map.triggerRepaint();
   }, [modeBanding, comparisonType, pilihanBanding, loadState]);
 
-  // skor hasil hitung klien -> feature-state + ambang + warna (satu rAF per gerakan)
   useEffect(() => {
     const map = peta.current;
     if (!map || !mesin.current || !map.getLayer("heksagon-isi")) return;

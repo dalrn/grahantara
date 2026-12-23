@@ -1,5 +1,4 @@
-// Salinan klien dari web/api/_daftarKampus.js (sumber: kampus.geojson).
-// Tidak boleh diimpor dari /api/ karena folder itu khusus fungsi serverless.
+// Salinan dari api/_daftarKampus.js. Perbarui keduanya bersamaan.
 export const DAFTAR_KAMPUS = [
   "UGM",
   "UNY",

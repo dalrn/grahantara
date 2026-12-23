@@ -1,13 +1,7 @@
-/**
- * Uji mesin petunjuk (src/lib/petunjuk.js).
- *
- *     node tests/test-petunjuk.mjs
- *
- * Deterministik, tanpa browser. localStorage dipalsukan seadanya.
- */
+/** Uji mesin petunjuk (src/lib/petunjuk.js), tanpa browser. */
 import assert from "node:assert/strict";
 
-// Palsukan localStorage SEBELUM modul diimpor.
+// Palsukan localStorage sebelum modul diimpor.
 const simpanan = new Map();
 globalThis.localStorage = {
   getItem: (k) => (simpanan.has(k) ? simpanan.get(k) : null),
@@ -20,8 +14,15 @@ globalThis.localStorage = {
 };
 
 const {
-  PETUNJUK, ANGGARAN_TOTAL, MAKS_TAMPIL, AWALAN,
-  petunjukBerikut, catatTampil, tandaiSelesai, lewatiSemua, resetPetunjuk,
+  PETUNJUK,
+  ANGGARAN_TOTAL,
+  MAKS_TAMPIL,
+  AWALAN,
+  petunjukBerikut,
+  catatTampil,
+  tandaiSelesai,
+  lewatiSemua,
+  resetPetunjuk,
   bacaStatus,
 } = await import("../src/lib/petunjuk.js");
 
@@ -38,7 +39,6 @@ const uji = (nama, fn) => {
   }
 };
 
-/** Keadaan halaman: pengguna baru masuk peta, belum melakukan apa pun. */
 const awal = () => ({
   petaSiap: true,
   adaDisarankan: true,
@@ -89,25 +89,36 @@ uji("P3 TIDAK muncul bila pengguna datang dengan alokasi sendiri", () => {
 });
 
 uji("P4 muncul saat pin kos dibuka", () => {
-  const k = { ...awal(), jumlahKawasanDibuka: 1, bobotBawaan: false, kosDibuka: true };
+  const k = {
+    ...awal(),
+    jumlahKawasanDibuka: 1,
+    bobotBawaan: false,
+    kosDibuka: true,
+  };
   assert.equal(petunjukBerikut(k)?.id, "p4_rute");
 });
 
 uji("P5 muncul saat tab Subskor / 16 Indikator dibuka", () => {
-  const k = { ...awal(), jumlahKawasanDibuka: 1, bobotBawaan: false, tabRinciDibuka: true };
+  const k = {
+    ...awal(),
+    jumlahKawasanDibuka: 1,
+    bobotBawaan: false,
+    tabRinciDibuka: true,
+  };
   assert.equal(petunjukBerikut(k)?.id, "p5_metodologi");
 });
 
 console.log("\n== aturan dasar ==");
 
 uji("hanya SATU petunjuk walau beberapa syarat terpenuhi", () => {
-  // P2, P3, P4, P5 syaratnya terpenuhi semua sekaligus.
   const k = {
-    ...awal(), jumlahKawasanDibuka: 2, kosDibuka: true, tabRinciDibuka: true,
+    ...awal(),
+    jumlahKawasanDibuka: 2,
+    kosDibuka: true,
+    tabRinciDibuka: true,
   };
   const p = petunjukBerikut(k);
   assert.ok(p, "harus ada satu");
-  // Yang menang adalah yang paling awal di urutan PETUNJUK.
   assert.equal(p.id, "p2_banding");
 });
 
@@ -121,17 +132,33 @@ uji("petunjuk selesai tidak muncul lagi, yang lain tetap jalan", () => {
 
 uji(`petunjuk sama berhenti setelah ${MAKS_TAMPIL} kali tampil`, () => {
   for (let i = 0; i < MAKS_TAMPIL; i++) {
-    assert.equal(petunjukBerikut(awal())?.id, "p1_disarankan", `tampilan ke-${i + 1}`);
+    assert.equal(
+      petunjukBerikut(awal())?.id,
+      "p1_disarankan",
+      `tampilan ke-${i + 1}`,
+    );
     catatTampil("p1_disarankan");
   }
   assert.notEqual(petunjukBerikut(awal())?.id, "p1_disarankan");
 });
 
-uji(`anggaran total ${ANGGARAN_TOTAL} petunjuk, lalu berhenti selamanya`, () => {
-  for (let i = 0; i < ANGGARAN_TOTAL; i++) catatTampil(`palsu_${i}`);
-  const k = { ...awal(), jumlahKawasanDibuka: 2, kosDibuka: true, tabRinciDibuka: true };
-  assert.equal(petunjukBerikut(k), null, "anggaran habis harus menghentikan semua");
-});
+uji(
+  `anggaran total ${ANGGARAN_TOTAL} petunjuk, lalu berhenti selamanya`,
+  () => {
+    for (let i = 0; i < ANGGARAN_TOTAL; i++) catatTampil(`palsu_${i}`);
+    const k = {
+      ...awal(),
+      jumlahKawasanDibuka: 2,
+      kosDibuka: true,
+      tabRinciDibuka: true,
+    };
+    assert.equal(
+      petunjukBerikut(k),
+      null,
+      "anggaran habis harus menghentikan semua",
+    );
+  },
+);
 
 uji("lewati semua mematikan seluruh rangkaian", () => {
   lewatiSemua();
@@ -151,7 +178,10 @@ uji("kunci localStorage memakai awalan berversi", () => {
   catatTampil("p1_disarankan");
   const kunci = [...simpanan.keys()];
   assert.ok(kunci.length > 0, "harus menulis sesuatu");
-  assert.ok(kunci.every((k) => k.startsWith(AWALAN)), `dapat ${kunci}`);
+  assert.ok(
+    kunci.every((k) => k.startsWith(AWALAN)),
+    `dapat ${kunci}`,
+  );
 });
 
 uji("reset menghapus seluruh status, petunjuk bisa diulang", () => {
@@ -161,7 +191,11 @@ uji("reset menghapus seluruh status, petunjuk bisa diulang", () => {
   assert.equal(petunjukBerikut(awal()), null, "prasyarat: sedang dimatikan");
   resetPetunjuk();
   assert.equal(simpanan.size, 0, "localStorage harus bersih");
-  assert.equal(petunjukBerikut(awal())?.id, "p1_disarankan", "harus tampil lagi");
+  assert.equal(
+    petunjukBerikut(awal())?.id,
+    "p1_disarankan",
+    "harus tampil lagi",
+  );
 });
 
 uji("status rusak di localStorage tidak merusak halaman", () => {
@@ -194,7 +228,10 @@ uji("setelah reset, keadaan awal memunculkan petunjuk pertama lagi", () => {
 
 uji("status versi lama diabaikan, dan ikut tersapu saat reset", () => {
   const lama = "grahantara.petunjuk.v1.status";
-  simpanan.set(lama, JSON.stringify({ tampil: {}, selesai: {}, total: 5, lewati: true }));
+  simpanan.set(
+    lama,
+    JSON.stringify({ tampil: {}, selesai: {}, total: 5, lewati: true }),
+  );
   assert.equal(
     petunjukBerikut(awal())?.id,
     "p1_disarankan",
@@ -207,8 +244,14 @@ uji("status versi lama diabaikan, dan ikut tersapu saat reset", () => {
 uji("tiap petunjuk punya id dan jangkar unik", () => {
   const id = PETUNJUK.map((p) => p.id);
   assert.equal(new Set(id).size, id.length, "id harus unik");
-  assert.equal(PETUNJUK.length, ANGGARAN_TOTAL, "lima petunjuk, sesuai anggaran");
+  assert.equal(
+    PETUNJUK.length,
+    ANGGARAN_TOTAL,
+    "lima petunjuk, sesuai anggaran",
+  );
   assert.ok(PETUNJUK.every((p) => typeof p.jangkar === "string" && p.jangkar));
 });
 
-console.log(`\n${lulus} uji lulus${process.exitCode ? " (ADA YANG GAGAL)" : ""}`);
+console.log(
+  `\n${lulus} uji lulus${process.exitCode ? " (ADA YANG GAGAL)" : ""}`,
+);

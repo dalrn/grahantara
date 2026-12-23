@@ -6,15 +6,7 @@ const LEBAR = 132;
 const TINGGI = 34;
 const KELOMPOK = 22;
 
-/**
- * Histogram subskor per dimensi, dihitung dari hexagons.geojson yang sama
- * dengan peta. Bukan grafik hiasan: tiap batang adalah cacah heksagon nyata
- * pada rentang subskor itu, dan cacah yang dilaporkan di bawahnya adalah
- * jumlah heksagon yang benar-benar punya data dimensi tersebut.
- *
- * Affordability hanya terisi di 153 dari 2.134 heksagon. Itu ditampilkan apa
- * adanya, karena justru itu yang perlu diketahui pembaca.
- */
+/** Histogram subskor per dimensi, dihitung dari hexagons.geojson. */
 export default function SebaranDimensi({ dimensi, onCakupan }) {
   const [sebaran, setSebaran] = useState(null);
   const [sorot, setSorot] = useState(null);
@@ -46,8 +38,6 @@ export default function SebaranDimensi({ dimensi, onCakupan }) {
           hasil[kunci] = { bin, puncak, jumlah: nilai.length };
         }
         setSebaran(hasil);
-        // Laporkan dimensi yang cakupannya BELUM penuh, supaya kalimat
-        // cakupan di beranda dihasilkan dari data dan tidak pernah basi.
         const total = data.features.length;
         onCakupan?.(
           dimensi
@@ -61,9 +51,8 @@ export default function SebaranDimensi({ dimensi, onCakupan }) {
     return () => {
       batal = true;
     };
-  // onCakupan sengaja bukan dependensi: identitasnya berubah tiap render
-  // induk dan akan memicu fetch ulang tanpa henti.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // onCakupan berubah tiap render induk, jadi tidak dijadikan dependensi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dimensi]);
 
   return (
@@ -92,9 +81,6 @@ export default function SebaranDimensi({ dimensi, onCakupan }) {
                     {s.bin.map((c, i) => {
                       const t = (c / s.puncak) * (TINGGI - 2);
                       const ini = aktif?.i === i;
-                      // Batang yang ditunjuk naik sedikit; batang bernilai 0
-                      // tetap punya area tangkap supaya rentangnya bisa
-                      // dibaca juga.
                       const tinggiBatang = Math.max(t + (ini ? 3 : 0), 1);
                       return (
                         <rect

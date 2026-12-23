@@ -9,24 +9,14 @@ import { campusImage } from "../lib/mapSymbols";
 import { muatHeksagon } from "../lib/muatHeksagon";
 import { TEKS } from "../content/landing.js";
 
-// Wilayah studi penuh; sama dengan BATAS di PetaHeksagon supaya kedua peta
-// memperlihatkan cakupan yang sama.
+// Harus sama dengan BATAS di PetaHeksagon.
 const BATAS = [
   [110.334, -7.837],
   [110.473, -7.643],
 ];
 
-/**
- * Peta ringkas untuk hero beranda: heksagon asli berwarna skor komposit di
- * atas basemap MAPID. Bukan tiruan PetaHeksagon, tidak ada panel, lapisan
- * titik, banding, atau rute. Yang dibagi hanya pipeline data dan warnanya
- * (hitungKuintil + ekspresiWarna + WARNA_KELAS), supaya warna di beranda dan
- * di halaman peta berarti hal yang sama.
- *
- * onBuka dipanggil saat peta diklik; App membuka halaman peta penuh.
- */
-// Modul-level, bukan state React: animasi masuk hanya sekali per sesi, tidak
-// diulang saat pengguna kembali ke beranda dari halaman peta.
+/** Peta ringkas untuk beranda. onBuka dipanggil saat peta diklik. */
+// Animasi masuk hanya sekali per sesi.
 let sudahDianimasikan = false;
 
 export default function PetaHero({ onBuka }) {
@@ -50,17 +40,14 @@ export default function PetaHero({ onBuka }) {
       bounds: BATAS,
       fitBoundsOptions: { padding: 24, duration: 0 },
       attributionControl: { compact: true },
-      // Peta ini pengantar, bukan alat. Rotasi dimatikan supaya tidak ada
-      // cara membuat peta miring lalu bingung mengembalikannya.
       pitchWithRotate: false,
       dragRotate: false,
       touchZoomRotate: false,
-      // DPR 2,75 di HP mid-range berarti kanvas 2,6 juta piksel; batasi 2.
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       fadeDuration: 0,
     });
     peta.current = map;
-    // Kait untuk uji otomatis; sama pola dengan __qaMap di halaman peta.
+    // Dipakai uji Playwright; tidak ikut ke bundel produksi.
     if (import.meta.env.DEV) window.__heroMap = map;
     map.touchZoomRotate.enable({ around: "center" });
     map.touchZoomRotate.disableRotation();
@@ -74,12 +61,8 @@ export default function PetaHero({ onBuka }) {
         const data = await muatHeksagon();
         if (dibuang) return;
 
-        // Indikator (16 per heksagon, ~3,3 MB) tidak dipakai di hero.
-        // Lepas sebelum diserahkan ke MapLibre supaya tidak disalin dan
-        // diserikan percuma.
-        // Jarak ternormalisasi tiap heksagon dari pusat gugus (0 di tengah,
-        // 1 di tepi terjauh). Dipakai untuk memunculkan heksagon bertahap
-        // dari pusat ke luar; dihitung sekali di sini, bukan per frame.
+        // Lepas indikator agar tidak disalin ke sumber peta, dan hitung jarak dari pusat
+        // untuk animasi masuk.
         const titik = data.features.map((f) => {
           const c = f.geometry.coordinates[0][0];
           return [c[0], c[1]];
@@ -107,7 +90,9 @@ export default function PetaHero({ onBuka }) {
             },
           })),
         };
-        const ambang = hitungKuintil(data.features.map((f) => f.properties.skor));
+        const ambang = hitungKuintil(
+          data.features.map((f) => f.properties.skor),
+        );
 
         map.addSource("heksagon", {
           type: "geojson",
@@ -120,8 +105,6 @@ export default function PetaHero({ onBuka }) {
           source: "heksagon",
           paint: {
             "fill-color": ekspresiWarna(ambang, WARNA_KELAS),
-            // Opasitas awal 0; animasi masuk menaikkannya lewat
-            // setPaintProperty per frame (lihat jalankanAnimasiMasuk).
             "fill-opacity": 0,
             "fill-opacity-transition": { duration: 0 },
           },
@@ -146,16 +129,12 @@ export default function PetaHero({ onBuka }) {
           },
         });
 
-        // Kampus: sprite lokal yang sama dengan halaman peta.
         const rk = await fetch("/data/kampus.geojson", {
           signal: controller.signal,
         });
         if (!rk.ok) throw new Error(`HTTP ${rk.status}`);
         const kampus = await rk.json();
         if (dibuang) return;
-        // Seluruh kampus dalam cakupan ditampilkan; cakupan data menyebut
-        // sepuluh kampus, dan peta yang hanya memuat tiga membuat angka itu
-        // tampak tidak cocok.
         const terpilih = kampus;
         for (const f of terpilih.features) {
           const id = `kampus-${f.properties.nama}`;
@@ -165,15 +144,6 @@ export default function PetaHero({ onBuka }) {
         }
         map.addSource("kampus", { type: "geojson", data: terpilih });
 
-        // Dua lapisan, sesuai prinsip "semua kampus punya penanda, tidak semua
-        // punya tulisan":
-        //
-        // 1. Titik kecil untuk SETIAP kampus, selalu tampil (allow-overlap).
-        //    Sepuluh kampus dalam cakupan semuanya terlihat, cocok dengan
-        //    angka yang disebut di bagian "Dasar penilaiannya".
-        // 2. Sprite berlabel di atasnya, dengan penempatan menghindari
-        //    tabrakan. Sprite ini lebar; yang berdesakan disembunyikan
-        //    MapLibre dan muncul lagi saat zoom diperbesar.
         map.addLayer({
           id: "kampus-titik",
           type: "circle",
@@ -193,26 +163,12 @@ export default function PetaHero({ onBuka }) {
             "icon-image": ["concat", "kampus-", ["get", "nama"]],
             "icon-anchor": "bottom",
             "icon-offset": ["literal", [0, -4]],
-            // Label kampus adalah sprite bertulisan, bukan text-field, jadi
-            // text-allow-overlap tidak berlaku di sini.
             "icon-allow-overlap": false,
             "icon-ignore-placement": false,
             "icon-padding": 2,
-            // Tidak ada symbol-sort-key di sini: pada zoom awal yang
-            // menentukan label mana bertahan adalah ruang kosong di
-            // sekitarnya, bukan prioritas. Delapan dari sepuluh kampus
-            // berdesakan dalam ~80 px (UPN dan AMIKOM hanya berjarak 5 px)
-            // sementara sprite-nya selebar 70-117 px, jadi hanya kampus yang
-            // terpisah sendiri yang muat. symbol-sort-key tidak mengubah hasil.
           },
         });
 
-        // Animasi masuk heksagon: muncul bertahap dari pusat ke luar, ~0,5
-        // detik, sekali saja. Basemap dan penanda kampus sudah tampil lebih
-        // dulu karena lapisan heksagon dimulai dari fill-opacity 0.
-        //
-        // Dijalankan lewat setPaintProperty per frame, bukan ekspresi
-        // MapLibre: tidak ada variabel ekspresi yang bisa dianimasikan.
         const opasitasNormal = [
           "case",
           ["boolean", ["feature-state", "hover"], false],
@@ -223,7 +179,6 @@ export default function PetaHero({ onBuka }) {
           "(prefers-reduced-motion: reduce)",
         ).matches;
 
-        // Dihormati mutlak: langsung tampil penuh, tanpa transisi apa pun.
         if (kurangGerak || sudahDianimasikan) {
           map.setPaintProperty("heksagon-isi", "fill-opacity", opasitasNormal);
           map.setPaintProperty("heksagon-isi", "fill-opacity-transition", {
@@ -247,8 +202,6 @@ export default function PetaHero({ onBuka }) {
               });
               return;
             }
-            // Gerbang bergerak dari pusat (jauh=0) ke tepi (jauh=1). Lebar
-            // 0,35 membuat tepinya lembut, bukan lingkaran keras.
             map.setPaintProperty("heksagon-isi", "fill-opacity", [
               "*",
               opasitasNormal,
@@ -306,20 +259,11 @@ export default function PetaHero({ onBuka }) {
       setSorot(null);
     };
 
-    // "load" hanya menyala sekali, setelah style selesai dimuat. Di dev,
-    // StrictMode memasang komponen dua kali dan pembongkaran mount pertama
-    // membatalkan permintaan style.json milik mount kedua; akibatnya "load"
-    // tidak pernah menyala dan tidak ada satu pun lapisan yang terbentuk.
-    // Karena itu jangan bergantung pada satu peristiwa saja: kalau style
-    // ternyata sudah siap, jalankan langsung; kalau belum, tunggu "load"
-    // sekaligus "styledata" sebagai jaring pengaman.
+    // "load" bisa tidak pernah datang bila permintaan style dibatalkan, jadi tunggu
+    // juga "styledata".
     let sudahMuat = false;
     const muatSekali = () => {
       if (sudahMuat || dibuang) return;
-      // isStyleLoaded() TIDAK dipakai sebagai syarat: saat permintaan sprite
-      // atau glyph dibatalkan, nilainya tetap false selamanya walau style
-      // sudah punya lapisan lengkap. Yang menentukan cukup ada style dengan
-      // lapisan, karena addSource/addLayer hanya butuh itu.
       if (!map.getStyle()?.layers?.length) return;
       sudahMuat = true;
       muat();
@@ -336,7 +280,6 @@ export default function PetaHero({ onBuka }) {
       if (rafId) cancelAnimationFrame(rafId);
       map.remove();
       peta.current = null;
-      // Jangan tinggalkan rujukan ke peta yang sudah dibuang.
       if (import.meta.env.DEV && window.__heroMap === map) {
         window.__heroMap = null;
       }
@@ -348,27 +291,16 @@ export default function PetaHero({ onBuka }) {
       <div
         ref={wadah}
         className="hero-peta-kanvas"
-        // Peta hero adalah pengantar, bukan alat: seluruh permukaannya
-        // membuka halaman peta penuh.
         onClick={() => bukaRef.current?.()}
         aria-hidden="true"
       />
-      {!siap && !gagal && <div className="hero-peta-memuat" aria-hidden="true" />}
-      {gagal && (
-        <div className="hero-peta-gagal">
-          {TEKS.peta.gagal}
-        </div>
+      {!siap && !gagal && (
+        <div className="hero-peta-memuat" aria-hidden="true" />
       )}
-      {/* Chip skor hanya muncul saat kursor benar-benar berada di atas sebuah
-          heksagon. Tidak ada label ajakan: instruksi itu tidak berlaku di
-          perangkat sentuh, dan chip ini sudah menjelaskan dirinya saat
-          muncul. */}
+      {gagal && <div className="hero-peta-gagal">{TEKS.peta.gagal}</div>}
       {siap && sorot && (
         <div className="hero-peta-skor" aria-hidden="true">
           <strong>{sorot.skor.toFixed(1)}</strong>
-          {/* Heksagon tidak punya nama tempat di data, hanya h3_index, yang
-              tidak berarti apa-apa bagi pembaca. Yang ditampilkan adalah arti
-              skornya, sesuai definisi persentil. */}
           <span>{TEKS.peta.artiSkor(Math.round(sorot.skor))}</span>
         </div>
       )}

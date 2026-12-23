@@ -2,10 +2,7 @@ import { WARNA_KELAS } from "../config";
 export default function Legenda({ labels }) {
   return (
     <div className="legend-panel">
-      <div
-        className="flex h-2 overflow-hidden rounded-full"
-        aria-hidden="true"
-      >
+      <div className="flex h-2 overflow-hidden rounded-full" aria-hidden="true">
         {WARNA_KELAS.map((color) => (
           <span key={color} style={{ background: color }} className="flex-1" />
         ))}

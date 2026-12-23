@@ -1,11 +1,4 @@
-// BERKAS HASIL BANGKITAN -- JANGAN DISUNTING TANGAN.
-// Dibuat oleh scripts/buat_sebaran.mjs dari public/data/hexagons.geojson.
-// Jalankan ulang skrip itu setiap kali pipeline menghasilkan data baru.
-//
-// Statistik sebaran subskor tiap dimensi atas seluruh wilayah studi. Dipakai
-// lapisan temuan (_temuan.js) untuk menilai apakah sebuah subskor tergolong
-// tinggi atau rendah, dan apakah selisih antar kawasan berarti atau bisa
-// diabaikan. Tanpa ini model bahasa hanya bisa mengulang angka mentah.
+// Dibangkitkan oleh scripts/buat_sebaran.mjs. Jangan disunting manual.
 export const DIHITUNG_DARI = {"versi":"1.0","dihitung_pada":"2026-09-12T08:51:31+00:00","jumlah":2134};
 
 export const SEBARAN_SKOR = {"n":2134,"median":45.5,"simpanganBaku":7.41,"p5":35.25,"p95":59.65,"min":27.82,"maks":75.43};

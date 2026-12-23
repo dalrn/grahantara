@@ -15,8 +15,6 @@ const distance = (value) =>
 const priceSource = (kos) =>
   kos?.sumber_harga === "model" ? "Estimasi" : kos?.sumber_harga || empty;
 
-// Nilai enum dari basis data. Tanpa peta ini, "ruas_terkait" bocor apa adanya
-// ke layar, dirapikan tanda bacanya saja tetap tidak menjelaskan artinya.
 const PRESISI = {
   nama_kos: "Tepat di titik kos",
   pusat_kawasan: "Perkiraan, dipusatkan ke kawasan",
@@ -24,7 +22,6 @@ const PRESISI = {
   ruas_terkait: "Perkiraan, mengikuti ruas jalan terdekat",
 };
 
-// Label band dari legenda skor, supaya angka tidak tampil telanjang.
 function bandSkor(skor, ambang) {
   if (!Number.isFinite(skor)) return null;
   const batas = ambang ?? [20, 40, 60, 80];
@@ -54,9 +51,6 @@ export default function PanelBandingKos({
       ? scores.a - scores.b
       : null;
 
-  // Vonis dihitung langsung dari data, bukan disembunyikan di bawah tabel.
-  // Harga dan kondisi kawasan bisa menunjuk kos yang berbeda; itu justru
-  // informasi yang paling berguna, jadi disampaikan apa adanya.
   const vonis = (() => {
     if (!complete) return null;
     const murah =
@@ -205,7 +199,6 @@ export default function PanelBandingKos({
         </p>
       )}
 
-      {/* Vonis dulu, tabel di balik tombol, sama dengan panel kawasan. */}
       {complete && vonis && (
         <div className="vonis mb-3">
           <p className="vonis-kalimat">{vonis}</p>

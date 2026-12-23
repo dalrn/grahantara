@@ -1,19 +1,9 @@
-/**
- * Teks tiap petunjuk. Terpisah dari mesinnya (lib/petunjuk.js) supaya kalimat
- * bisa disunting tanpa menyentuh logika pemicu.
- *
- * Fungsi, bukan string, karena hampir semuanya menyesuaikan keadaan: dasar
- * rekomendasi berbeda antara pengguna yang memilih kampus dan yang melewati
- * beranda, dan kata jalan pintas berbeda antara tetikus dan sentuh.
- */
+/** Teks tiap petunjuk; logika pemicunya ada di lib/petunjuk.js. */
 import { pintasBandingKos } from "../lib/perangkat";
 
 export const TEKS_PETUNJUK = {
   p1_disarankan: ({ kampus, bobotBawaan }) => ({
     judul: "Kawasan berbingkai kuning",
-    // Dasar rekomendasinya disebut EKSPLISIT. Tanpa itu bingkai kuning cuma
-    // simbol tanpa kunci. Kalimatnya menyesuaikan: pengguna yang memilih
-    // kampus dapat penjelasan berbeda dari yang melewati beranda.
     isi: kampus
       ? `Bingkai kuning menandai kawasan berskor tertinggi dalam radius sekitar 1,5 km dari ${kampus}, dihitung dengan bobot yang sedang berlaku${
           bobotBawaan ? " (bobot bawaan)" : " (prioritas pilihanmu)"

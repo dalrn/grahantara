@@ -1,14 +1,7 @@
 import https from "node:https";
 
-// Modul bantu klien LLM (DeepSeek). Nama berawalan garis bawah agar Vercel
-// tidak memperlakukannya sebagai endpoint. Dipakai oleh parse-preference.js,
-// explain-score.js, dan compare.js.
-// Kunci hanya dibaca dari environment di sisi server; tidak pernah dikirim
-// ke browser dan tidak pernah dikembalikan ke klien.
-//
-// Catatan: memakai node:https alih-alih fetch global karena fetch dalam
-// runtime Vercel Node menambahkan header Expect: 100-continue yang ditolak
-// undici bawaan @vercel/node (NotSupportedError: expect header not supported).
+// Klien DeepSeek. Memakai node:https karena fetch pada runtime Vercel menambahkan
+// header Expect yang ditolak undici.
 
 function mintaHttps(body, kunci, pengendali) {
   return new Promise((selesai, gagal) => {
@@ -26,13 +19,22 @@ function mintaHttps(body, kunci, pengendali) {
       (respon) => {
         const potongan = [];
         respon.on("data", (c) => potongan.push(c));
-        respon.on("end", () => selesai({ status: respon.statusCode, teks: Buffer.concat(potongan).toString("utf-8") }));
+        respon.on("end", () =>
+          selesai({
+            status: respon.statusCode,
+            teks: Buffer.concat(potongan).toString("utf-8"),
+          }),
+        );
       },
     );
     req.on("error", (e) => {
       gagal(new Error(e.name === "AbortError" ? "timeout 20 dtk" : e.message));
     });
-    pengendali.signal.addEventListener("abort", () => req.destroy(new Error("AbortError")), { once: true });
+    pengendali.signal.addEventListener(
+      "abort",
+      () => req.destroy(new Error("AbortError")),
+      { once: true },
+    );
     req.write(payload);
     req.end();
   });
@@ -66,7 +68,7 @@ export async function panggilDeepseek({ sistem, pengguna, maxTokens = 800 }) {
   }
 
   if (respon.status < 200 || respon.status >= 300) {
-    // sensor: jangan sampai nilai kunci bocor lewat pesan galat
+    // Cegah kunci API bocor lewat pesan galat.
     const aman = respon.teks.replace(kunci, "[KUNCI DISENSOR]");
     throw new Error(`DeepSeek HTTP ${respon.status}: ${aman}`);
   }

@@ -1,6 +1,5 @@
-// Salinan server dari DIMENSI_UI di src/lib/kamus.js. Fungsi serverless tidak
-// boleh mengimpor dari src/, jadi nilainya disalin ke sini. Kalau label di
-// kamus.js berubah, ubah juga di sini.
+// Salinan dari src/lib/kamus.js karena api/ tidak dapat mengimpor dari src/.
+// Perbarui keduanya bersamaan.
 export const NAMA_DIMENSI = {
   connectivity: "Akses transportasi",
   affordability: "Biaya",
@@ -8,12 +7,6 @@ export const NAMA_DIMENSI = {
   walkability: "Lingkungan jalan kaki",
 };
 
-// Nama indikator penyusun tiap dimensi, dalam bahasa yang SAMA dengan yang
-// dikirim klien (muatanIndikatorAI mengirim `nama`, bukan kunci internal).
-// Salinan dari KELOMPOK_INDIKATOR + NAMA_INDIKATOR di src/lib/kamus.js;
-// api/ tidak boleh mengimpor dari src/.
-//
-// Dipakai lapisan temuan untuk tahu indikator mana menyusun dimensi mana.
 export const KELOMPOK_NAMA = {
   connectivity: [
     "Jarak ke halte terdekat",
@@ -38,9 +31,7 @@ export const KELOMPOK_NAMA = {
   ],
 };
 
-// Bobot antar-indikator di dalam dimensinya (pipeline/config/weights.yaml).
-// Dipakai lapisan temuan untuk menghitung ulang subskor tanpa indikator
-// penopangnya. Tetap, tidak bisa diubah pengguna.
+// Salinan bobot indikator dari pipeline/config/weights.yaml.
 export const BOBOT_INDIKATOR_NAMA = {
   "Jarak ke halte terdekat": 0.3,
   "Jumlah rute unik terjangkau": 0.2,
