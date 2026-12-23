@@ -3,7 +3,10 @@
 Definisi presisi enam belas indikator Grahantara. Bobot di kolom terakhir
 adalah bobot **di dalam dimensinya**, bukan terhadap skor total.
 
-Seluruh indikator tercakup penuh pada 2.134 heksagon (data versi 1.0).
+Seluruh indikator terisi pada 2.134 heksagon (data versi 1.0). A2 dan M3
+seluruhnya estimasi; A1, M2, dan W4 sebagian estimasi. Rinciannya ada di
+[METHODOLOGY.md](METHODOLOGY.md).
+
 Seluruh jarak diukur menyusuri graf jalan kaki dari titik tengah heksagon,
 bukan garis lurus, dan dihitung pada proyeksi meter EPSG:32749 (UTM 49S).
 
@@ -38,8 +41,8 @@ masuk yang berbeda bisa berjarak ratusan meter.
 | `A1_harga_kos` | Harga sewa bulanan median di sekitar kawasan | harga median, arah dibalik | survei lapangan | 0,60 |
 | `A2_harga_makan` | Harga median per porsi | harga median, arah dibalik | survei lapangan | 0,40 |
 
-`A1` dilaporkan apa adanya dari survei dan tidak dimodelkan. Pemodelan diuji
-dan ditolak berdasarkan bukti: validasi silang leave-one-out atas label harga
+Pipeline hanya melaporkan `A1` di sekitar kos yang disurvei; nilai lainnya adalah
+estimasi kasar. Harga sulit ditaksir dari lokasi: validasi silang leave-one-out atas label harga
 memberi R² −0,386 (Ridge) dan −0,152 (RandomForest), keduanya lebih buruk
 daripada menebak rata-rata. Sebabnya struktural, yaitu sebagian besar ragam
 harga terjadi antar-kos di jalan yang sama (ukuran kamar, kamar mandi dalam,
@@ -87,8 +90,7 @@ serta minimarket yang sudah memuat semua merek.
 `W4` dan `W5` menyimpan kebalikan dari hal buruknya, sehingga nilai tinggi
 berarti aman dan tenang. Penamaannya mengikuti arti nilai yang tersimpan.
 
-`W6` adalah satu-satunya indikator hasil estimasi dan selalu diberi penanda
-"estimasi" di antarmuka. Prediksinya dirata-ratakan berbobot panjang jalan di
+`W6` seluruhnya hasil model dan diberi penanda "estimasi" di antarmuka. Prediksinya dirata-ratakan berbobot panjang jalan di
 dalam heksagon, sehingga kawasan dinilai dari jalur yang benar-benar dilewati
 pejalan.
 

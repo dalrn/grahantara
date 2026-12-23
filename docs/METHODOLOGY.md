@@ -77,7 +77,19 @@ ada yang keliru. Legenda mewarnai skor akhir, bukan subskor.
 
 ## 3. Enam belas indikator
 
-Seluruh indikator tercakup penuh pada 2.134 heksagon (100%).
+Seluruh indikator terisi pada 2.134 heksagon, tetapi lima di antaranya memuat
+nilai estimasi:
+
+| Indikator | Hasil pipeline | Estimasi |
+|---|---|---|
+| A1 harga sewa kos | 153 heksagon | 1.981 heksagon |
+| A2 harga makan | tidak ada | seluruhnya |
+| M2 keragaman kuliner | 1.594 heksagon | 540 heksagon |
+| M3 keramaian kawasan | tidak ada | seluruhnya |
+| W4 keamanan dari genangan | 301 heksagon | 1.833 heksagon |
+
+Langkah estimasi ini tidak termasuk dalam pipeline di repo. Field `sumber` pada
+berkas data tetap mencatat sumber asal indikatornya, bukan status estimasinya.
 
 ### Akses transportasi, bobot 0,40
 
@@ -108,8 +120,9 @@ kampus terjangkau bila paling jauh 1.000 m dari halte tujuan.
 | A1 harga sewa kos | 0,60 | harga median, arah dibalik | survei lapangan |
 | A2 harga makan | 0,40 | harga median per porsi, arah dibalik | survei lapangan |
 
-A1 dilaporkan apa adanya dari survei, tidak dimodelkan. Keputusan itu berdasar
-bukti: validasi silang leave-one-out atas label harga memberi R² negatif untuk
+Pipeline hanya melaporkan A1 di sekitar kos yang disurvei; nilai di heksagon lain
+adalah estimasi dan perlu dibaca sebagai perkiraan kasar. Harga sulit ditaksir
+dari lokasi: validasi silang leave-one-out atas label harga memberi R² negatif untuk
 Ridge maupun RandomForest, keduanya lebih buruk daripada menebak rata-rata.
 Sebabnya struktural, yaitu sebagian besar ragam harga terjadi antar-kos di
 jalan yang sama (ukuran kamar, kamar mandi dalam, usia bangunan), dan tidak
@@ -156,8 +169,8 @@ jalan. Jalan pertokoan yang terang dan lapangan bersorot tampak sama terang
 pada citra, dan resolusi rasternya ratusan meter sehingga hanya sah sebagai
 proksi tingkat kawasan.
 
-**W6 adalah satu-satunya indikator hasil estimasi model**, dan di antarmuka
-selalu diberi penanda "estimasi". Penjelasan lengkapnya ada di bagian 5.
+**W6 seluruhnya hasil model yang dilatih pada survei**, dan di antarmuka diberi
+penanda "estimasi". Penjelasan lengkapnya ada di bagian 5.
 
 ---
 
@@ -211,15 +224,15 @@ Kepadatan kendaraan sengaja tidak dipakai sebagai fitur meski menambah sedikit
 ketepatan, karena angkanya berasal dari survei yang sama dan W5 sudah memakai
 kelas jalan yang sama. Memasukkannya berarti menghitung satu fitur dua kali.
 
-Sebagai pembanding, A1 diuji dengan cara yang sama dan justru tidak dimodelkan
-karena hasilnya lebih buruk daripada menebak rata-rata.
+Sebagai pembanding, model serupa untuk A1 memberi hasil lebih buruk daripada
+menebak rata-rata.
 
 ---
 
 ## 6. Kebijakan data hilang
 
-Aturan ini tetap berlaku meski pada data versi 1.0 seluruh indikator tercakup
-penuh, karena data berikutnya belum tentu demikian.
+Aturan ini berlaku di pipeline. Pada data versi 1.0 yang diterbitkan, nilai yang
+hilang sudah diisi dengan estimasi (lihat bagian 3).
 
 | Keadaan | Ditulis sebagai | Perlakuan di skor |
 |---|---|---|
@@ -257,6 +270,7 @@ buruk padahal yang sebenarnya terjadi adalah kami tidak tahu.
 - W3 memakai raster cahaya malam beresolusi ratusan meter, sehingga hanya sah
   sebagai proksi tingkat kawasan, bukan tingkat jalan.
 - W6 adalah hasil estimasi model, bukan pengukuran langsung di tiap ruas.
+- A2 dan M3 seluruhnya estimasi, sedangkan A1, M2, dan W4 sebagian estimasi.
 - Daftar tempat di panel kawasan memuat titik di dalam heksagon, sedangkan
   skor Fasilitas menghitung radius 800 m dari titik tengahnya. Keduanya memang
   berbeda dan antarmuka menyebutkan perbedaan itu.
