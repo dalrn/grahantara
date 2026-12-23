@@ -16,7 +16,7 @@ import osmnx as ox
 import pandas as pd
 
 from pipeline.common.cache import cached, interim
-from pipeline.common.geo import CRS_UTM49S, CRS_WGS84, hex_centroids
+from pipeline.common.geo import CRS_UTM49S, hex_centroids
 from pipeline.common.paths import REFERENCE, hex_index
 
 
@@ -34,7 +34,8 @@ def _snap(G, gdf: gpd.GeoDataFrame, kind: str) -> pd.DataFrame:
         }
     )
     print(
-        f"  {kind:8s} {len(out):5d} titik  snap median {out.snap_m.median():6.1f} m  "
+        f"  {kind:8s} {len(out):5d} titik  "
+        f"snap median {out.snap_m.median():6.1f} m  "
         f"maks {out.snap_m.max():7.1f} m"
     )
     return out

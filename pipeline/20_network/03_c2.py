@@ -46,6 +46,7 @@ def main(force: bool = False) -> int:
         zip(
             snap.loc[snap.kind == "halte", "key"],
             snap.loc[snap.kind == "halte", "node"],
+            strict=True,
         )
     )
     for _, r in halte.iterrows():

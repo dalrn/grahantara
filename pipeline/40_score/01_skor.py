@@ -14,18 +14,16 @@ Outputs: data/processed/hexagons.geojson, data/processed/c3_per_kampus.json
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import h3
-import numpy as np
 import pandas as pd
 
 from pipeline.common.cache import cached, interim
 from pipeline.common.indicators import (
-    EPS,
     ecdf_percentile,
     indikator,
     skor_akhir,
@@ -34,7 +32,8 @@ from pipeline.common.indicators import (
 )
 from pipeline.common.paths import DATA_PROCESSED, hex_index, load_weights
 
-# indicator -> (parquet, value column, raw column, unit, source, higher is better)
+# indicator -> (parquet, value column, raw column, unit, source, higher is
+# better)
 SPEK = {
     "C1_jarak_halte": ("c1_c4", "C1_nilai", "c1_jarak_m", "m", "osm", True),
     "C2_rute_unik": ("c2", "C2_nilai", "c2_rute", "rute", "osm", True),
@@ -155,7 +154,6 @@ def main(force: bool = False) -> int:
         n = int(df[f"p_{kunci}"].notna().sum())
         print(f"    {kunci:26s} {n:5d} heksagon")
 
-    c3_kelas = df["v_C3_keterjangkauan_kampus"]
     fitur, ringkas = [], []
     for i, h3i in enumerate(cells):
         row = df.iloc[i]
@@ -223,9 +221,7 @@ def main(force: bool = False) -> int:
             "versi": "1.0",
             "h3_resolution": 9,
             "jumlah": len(fitur),
-            "dihitung_pada": datetime.now(timezone.utc).isoformat(
-                timespec="seconds"
-            ),
+            "dihitung_pada": datetime.now(UTC).isoformat(timespec="seconds"),
             "bobot_default": w_dim,
             "aturan_dimensi_kosong": (
                 "Dimensi yang seluruh indikatornya tidak_tersedia DIKELUARKAN "

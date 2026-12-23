@@ -92,12 +92,13 @@ def main() -> int:
         return 0
 
     total = time.time()
-    for i, (tahap, skrip, apa, _net) in enumerate(langkah, 1):
+    for i, (_tahap, skrip, apa, _net) in enumerate(langkah, 1):
         print(f"\n[{i}/{len(langkah)}] {skrip} -- {apa}")
         ok, detik = jalankan(skrip, ["--force"] if a.force else [])
         if not ok:
             print(
-                f"\nGAGAL di {skrip} setelah {detik:.0f}s. Pipeline dihentikan."
+                f"\nGAGAL di {skrip} setelah {detik:.0f}s. "
+                f"Pipeline dihentikan."
             )
             return 1
         print(f"  selesai {detik:.0f}s")

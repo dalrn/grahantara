@@ -4,3 +4,7 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "B", "UP"]
+
+[tool.ruff.lint.pep8-naming]
+# Conventional names for graphs and feature matrices.
+extend-ignore-names = ["G", "H", "U", "X"]

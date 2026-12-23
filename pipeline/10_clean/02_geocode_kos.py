@@ -3,8 +3,8 @@
 
     python pipeline/10_clean/02_geocode_kos.py [--force]
 
-The survey recorded only the area (`Kawasan`), so position is recovered from OSM
-road names, in order of reliability:
+The survey recorded only the area (`Kawasan`), so position is recovered from
+OSM road names, in order of reliability:
 
     1. a road named in the kos record
     2. the road of the linked survey segment
@@ -138,7 +138,7 @@ def main(force: bool = False) -> int:
 
     kos = pd.read_parquet(interim("survei_kos.parquet"))
     ruas = pd.read_parquet(interim("survei_ruas.parquet"))
-    ruas_nama = dict(zip(ruas["ID"], ruas["Nama ruas"]))
+    ruas_nama = dict(zip(ruas["ID"], ruas["Nama ruas"], strict=True))
 
     jalan = _osm_roads()
     print(f"  gazetteer OSM: {len(jalan):,} jalan bernama")
@@ -148,7 +148,7 @@ def main(force: bool = False) -> int:
         nama = k["Nama atau alamat kos"]
         rid = k["ID ruas terkait"]
 
-        # Tier 1: only text after a road marker; whole kos names match by accident.
+        # Tier 1: only text after a road marker; whole names match by chance.
         hit, skor, tier, dari = None, 0.0, None, None
         jalan_di_nama = ekstrak_jalan(nama)
         if jalan_di_nama:
@@ -215,7 +215,8 @@ def main(force: bool = False) -> int:
     berharga = kos["Harga median (Rp)"].notna().values
     punya = df.x.notna().values
     print(
-        f"  kos berharga DAN berkoordinat: {int((berharga & punya).sum())} dari "
+        f"  kos berharga dan berkoordinat: "
+        f"{int((berharga & punya).sum())} dari "
         f"{int(berharga.sum())}"
     )
     print(f"  -> {out_path.name}")

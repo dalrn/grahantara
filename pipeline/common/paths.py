@@ -36,6 +36,7 @@ def hex_index() -> list[str]:
 def study_area():
     """Dissolved study-area boundary (EPSG:4326)."""
     import json
+
     from shapely.geometry import shape
 
     fc = json.loads(
@@ -78,5 +79,5 @@ def masukan(nama: str, subfolder: str = "mapid") -> Path:
         f"masukan tidak ditemukan: {nama}\n"
         f"  dicari di: reference/{subfolder}/, reference/, "
         f"data/raw/{subfolder}/, data/raw/, data/processed/\n"
-        f"  lihat docs/MAPID_UNDUH.md"
+        f"  lihat data/README.md"
     )

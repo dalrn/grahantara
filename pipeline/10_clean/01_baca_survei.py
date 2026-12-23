@@ -146,7 +146,7 @@ def _report_anomalies(r: pd.DataFrame) -> None:
             f"  ANOMALI {len(contra)} ruas: Trotoar='Tidak ada' tapi lebar>0 "
             f"-> {list(contra['ID'])}"
         )
-        print("           lihat docs/SURVEI_ANOMALI.md, dibiarkan apa adanya")
+        print("           dibiarkan apa adanya")
 
     zero_road = r[r["Lebar Jalan (m)"] == 0]
     if len(zero_road):
@@ -188,7 +188,8 @@ def main(force: bool = False) -> int:
     ruas["w6_lengkap"] = ruas["W-6 status"].eq("Lengkap")
     ruas.to_parquet(outs["ruas"])
     print(
-        f"  ruas    {len(ruas):3d} baris, W-6 lengkap {int(ruas.w6_lengkap.sum())}, "
+        f"  ruas    {len(ruas):3d} baris, "
+        f"W-6 lengkap {int(ruas.w6_lengkap.sum())}, "
         f"belum {int((~ruas.w6_lengkap).sum())}"
     )
 

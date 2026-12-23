@@ -24,7 +24,7 @@ EPS = 0.01
 
 
 def ecdf_percentile(values: pd.Series) -> pd.Series:
-    """Percentile rank in [0, 1] over non-null values. Ties share the average."""
+    """Percentile rank in [0, 1] over non-null values, averaging ties."""
     return values.rank(method="average", pct=True, na_option="keep")
 
 
@@ -33,8 +33,8 @@ def indikator(
 ) -> dict:
     """Build one indicator record that conforms to the schema.
 
-    Raises ValueError if `tidak_tersedia` carries a value, or if any other source
-    lacks a percentile.
+    Raises ValueError if `tidak_tersedia` carries a value, or if any other
+    source lacks a percentile.
     """
     if sumber not in SUMBER:
         raise ValueError(f"sumber tidak dikenal: {sumber!r}")

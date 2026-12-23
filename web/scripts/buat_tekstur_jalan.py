@@ -155,7 +155,8 @@ def main():
         if garis[k]
     )
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {LEBAR} {tinggi}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {LEBAR} {tinggi}" '
         f'fill="none" stroke="currentColor" stroke-linecap="round">'
         f"{bagian}</svg>"
     )

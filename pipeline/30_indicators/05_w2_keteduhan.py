@@ -15,7 +15,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-import geopandas as gpd
 import osmnx as ox
 import pandas as pd
 
@@ -82,7 +81,7 @@ def main(force: bool = False) -> int:
         fc = ee.FeatureCollection(
             [
                 ee.Feature(ee.Geometry(g.__geo_interface__), {"h3_index": h})
-                for h, g in zip(chunk["h3_index"], chunk.geometry)
+                for h, g in zip(chunk["h3_index"], chunk.geometry, strict=True)
             ]
         )
         red = ndvi.reduceRegions(
@@ -108,7 +107,8 @@ def main(force: bool = False) -> int:
     if ada.any():
         s = df.loc[ada, "w2_ndvi"]
         print(
-            f"  NDVI: min {s.min():.3f}, median {s.median():.3f}, maks {s.max():.3f}"
+            f"  NDVI: min {s.min():.3f}, median {s.median():.3f}, "
+            f"maks {s.max():.3f}"
         )
     print(f"  -> {out_path.name}")
     return 0

@@ -9,7 +9,6 @@ that the AI endpoints never see it.
 
 import json
 import re
-import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -53,7 +52,8 @@ def ke_titik(geom):
 def main() -> int:
     if not SUMBER.exists():
         print(
-            f"  {SUMBER} tidak ada. Jalankan pipeline/00_ingest/04_activities.py dulu."
+            f"  {SUMBER} tidak ada. "
+            f"Jalankan pipeline/00_ingest/04_activities.py dulu."
         )
         return 1
 
@@ -80,9 +80,10 @@ def main() -> int:
     hasil = {
         "metadata": {
             "catatan": (
-                "Ringkasan dokumentasi survei lapangan per heksagon. Hanya cacah "
-                "dan jenis; deskripsi dan foto tidak disertakan. Dipakai lapisan "
-                "temuan untuk menandai kawasan yang benar-benar dikunjungi tim."
+                "Ringkasan dokumentasi survei lapangan per heksagon. Hanya "
+                "cacah dan jenis; deskripsi dan foto tidak disertakan. "
+                "Dipakai lapisan temuan untuk menandai kawasan yang "
+                "dikunjungi tim."
             ),
             "h3_resolution": H3_RES,
             "jumlah_aktivitas": int(len(df) - tak_terbaca - di_luar),
@@ -104,7 +105,8 @@ def main() -> int:
         f"({100 * len(per_hex) / len(cells):.1f}% dari {len(cells)})"
     )
     print(
-        f"  dominan tempat: {cacah['tempat']}  dominan ruas jalan: {cacah['ruas_jalan']}"
+        f"  dominan tempat: {cacah['tempat']}  "
+        f"dominan ruas jalan: {cacah['ruas_jalan']}"
     )
     if di_luar:
         print(f"  {di_luar} aktivitas di luar wilayah studi, dilewati")

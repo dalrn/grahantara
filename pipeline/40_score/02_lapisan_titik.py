@@ -19,7 +19,12 @@ import pandas as pd
 
 from pipeline.common.cache import cached, interim
 from pipeline.common.geo import CRS_WGS84
-from pipeline.common.paths import DATA_PROCESSED, REFERENCE, study_area
+from pipeline.common.paths import (
+    DATA_PROCESSED,
+    REFERENCE,
+    masukan,
+    study_area,
+)
 
 
 def _tulis(nama: str, fitur: list) -> Path:
@@ -90,9 +95,7 @@ def main(force: bool = False) -> int:
     _tulis("halte", fitur)
 
     kos = pd.read_parquet(interim("survei_kos.parquet"))
-    koord = pd.read_csv(
-        Path("kos_koordinat_untuk_dicek.csv"), encoding="utf-8-sig"
-    )
+    koord = pd.read_csv(masukan("kos_koordinat.csv"), encoding="utf-8-sig")
     k = kos.merge(koord[["ID", "lat", "lon", "presisi"]], on="ID", how="left")
     k = k[k.lat.notna()]
 
@@ -115,7 +118,7 @@ def main(force: bool = False) -> int:
                     "nama": r["Nama atau alamat kos"],
                     "jenis": r["Jenis"] if pd.notna(r["Jenis"]) else None,
                     "harga_median": None if pd.isna(harga) else int(harga),
-                    # How the price was obtained; shown as a badge in the popup.
+                    # How the price was obtained; shown as a popup badge.
                     "sumber_harga": (
                         r["Sumber harga"]
                         if pd.notna(r["Sumber harga"])

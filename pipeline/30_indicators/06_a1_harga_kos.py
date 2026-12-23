@@ -3,8 +3,8 @@
 
     python pipeline/30_indicators/06_a1_harga_kos.py [--force]
 
-Rent is not modelled in this pipeline. With 29 prices, every model did worse than
-guessing the mean (leave-one-out):
+Rent is not modelled in this pipeline. With 29 prices, every model did worse
+than guessing the mean (leave-one-out):
 
     mean                R2  0.000   MAE Rp 259,067
     Ridge, 9 features   R2 -0.386   MAE Rp 297,467
@@ -28,10 +28,9 @@ import pandas as pd
 
 from pipeline.common.cache import cached, interim
 from pipeline.common.geo import CRS_UTM49S, CRS_WGS84, hex_centroids
-from pipeline.common.paths import ROOT, hex_index
+from pipeline.common.paths import hex_index, masukan
 
 RADIUS_M = 500
-KOORDINAT = ROOT / "kos_koordinat_untuk_dicek.csv"
 
 
 def main(force: bool = False) -> int:
@@ -42,7 +41,7 @@ def main(force: bool = False) -> int:
     kos = pd.read_parquet(interim("survei_kos.parquet"))[
         ["ID", "Kawasan", "Harga median (Rp)"]
     ]
-    koord = pd.read_csv(KOORDINAT, encoding="utf-8-sig")[
+    koord = pd.read_csv(masukan("kos_koordinat.csv"), encoding="utf-8-sig")[
         ["ID", "lat", "lon", "presisi"]
     ]
     df = kos.merge(koord, on="ID", how="left")
@@ -54,14 +53,15 @@ def main(force: bool = False) -> int:
     cells = hex_index()
     kos_cell = [
         h3.latlng_to_cell(la, lo, 9)
-        for la, lo in zip(berharga.lat, berharga.lon)
+        for la, lo in zip(berharga.lat, berharga.lon, strict=True)
     ]
     berharga["h3"] = kos_cell
     luar = ~berharga.h3.isin(set(cells))
     if luar.any():
-        # Kos outside the study area are excluded, not moved to a nearby hexagon.
+        # Excluded rather than moved to a nearby hexagon.
         print(
-            f"    di luar wilayah studi, dikeluarkan: {list(berharga.loc[luar, 'ID'])}"
+            f"    di luar wilayah studi, dikeluarkan: "
+            f"{list(berharga.loc[luar, 'ID'])}"
         )
         berharga = berharga[~luar]
 
@@ -106,7 +106,8 @@ def main(force: bool = False) -> int:
             f"maks Rp{s.max():,.0f}"
         )
         print(
-            f"  kos per heksagon: median {out.loc[ada, 'a1_n_kos'].median():.0f}, "
+            f"  kos per heksagon: "
+            f"median {out.loc[ada, 'a1_n_kos'].median():.0f}, "
             f"maks {out.a1_n_kos.max()}"
         )
     print(f"  -> {out_path.name}")

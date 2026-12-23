@@ -57,7 +57,8 @@ def main(path: str) -> int:
     feats = data.get("features", [])
     if meta.get("jumlah") != len(feats):
         errs.append(
-            f"metadata.jumlah={meta.get('jumlah')} tapi ada {len(feats)} feature"
+            f"metadata.jumlah={meta.get('jumlah')} "
+            f"tapi ada {len(feats)} feature"
         )
 
     seen = set()
@@ -95,7 +96,8 @@ def main(path: str) -> int:
             if s == "tidak_tersedia":
                 if d.get("nilai") is not None or pct is not None:
                     errs.append(
-                        f"{tag}.{k}: sumber=tidak_tersedia tapi nilai/persentil terisi"
+                        f"{tag}.{k}: sumber=tidak_tersedia "
+                        f"tapi nilai/persentil terisi"
                     )
             else:
                 if pct is None or not 0 <= pct <= 1:
@@ -124,7 +126,8 @@ def main(path: str) -> int:
             print(f"  ... dan {len(errs) - 40} lagi")
         return 1
     print(
-        f"\nLOLOS, {len(feats)} heksagon, {len(INDIKATOR_WAJIB)} indikator, schema cocok\n"
+        f"\nLOLOS, {len(feats)} heksagon, "
+        f"{len(INDIKATOR_WAJIB)} indikator, schema cocok\n"
     )
     return 0
 

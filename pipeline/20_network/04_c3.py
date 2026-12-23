@@ -17,6 +17,7 @@ Outputs: data/interim/c3.parquet, data/interim/c3_per_kampus.parquet
 
 import sys
 from collections import defaultdict, deque
+from itertools import pairwise
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -71,7 +72,7 @@ def main(force: bool = False) -> int:
         r.osm_id: (r.geometry.x, r.geometry.y) for r in halte.itertuples()
     }
 
-    Cg = nx.Graph()
+    graf_koridor = nx.Graph()
     stop_corridors = defaultdict(set)
 
     for _, r in rute.iterrows():
@@ -81,9 +82,9 @@ def main(force: bool = False) -> int:
         seq = [s for s in str(r["stop_ids"]).split(",") if s in stop_pos]
         for s in seq:
             stop_corridors[s].add(ref)
-        for a, b in zip(seq, seq[1:]):
+        for a, b in pairwise(seq):
             if a != b:
-                Cg.add_edge((a, ref), (b, ref), transfer=0)
+                graf_koridor.add_edge((a, ref), (b, ref), transfer=0)
 
     # Transfer at the same stop.
     n_same = 0
@@ -91,7 +92,7 @@ def main(force: bool = False) -> int:
         refs = sorted(refs)
         for i, ra in enumerate(refs):
             for rb in refs[i + 1 :]:
-                Cg.add_edge((s, ra), (s, rb), transfer=1)
+                graf_koridor.add_edge((s, ra), (s, rb), transfer=1)
                 n_same += 1
 
     # Transfer by walking to a nearby stop on another corridor.
@@ -115,14 +116,14 @@ def main(force: bool = False) -> int:
             for rb in stop_corridors.get(b, ()):
                 if ra == rb:
                     continue
-                if not Cg.has_edge((a, ra), (b, rb)):
-                    Cg.add_edge((a, ra), (b, rb), transfer=1)
+                if not graf_koridor.has_edge((a, ra), (b, rb)):
+                    graf_koridor.add_edge((a, ra), (b, rb), transfer=1)
                     n_walk += 1
 
-    comps = nx.number_connected_components(Cg)
+    comps = nx.number_connected_components(graf_koridor)
     print(
-        f"  graf koridor: {Cg.number_of_nodes()} simpul (halte,koridor), "
-        f"{Cg.number_of_edges()} sisi"
+        f"  graf koridor: {graf_koridor.number_of_nodes()} simpul "
+        f"(halte,koridor), {graf_koridor.number_of_edges()} sisi"
     )
     print(
         f"    transfer di halte sama {n_same}, transfer jalan kaki {n_walk}, "
@@ -135,6 +136,7 @@ def main(force: bool = False) -> int:
         zip(
             snap.loc[snap.kind == "halte", "key"],
             snap.loc[snap.kind == "halte", "node"],
+            strict=True,
         )
     )
     node_to_stops = defaultdict(list)
@@ -169,13 +171,13 @@ def main(force: bool = False) -> int:
         for s in target_stops:
             for ref in stop_corridors.get(s, ()):
                 node = (s, ref)
-                if node in Cg and node not in dist:
+                if node in graf_koridor and node not in dist:
                     dist[node] = 0
                     dq.appendleft(node)
         while dq:
             u = dq.popleft()
             du = dist[u]
-            for v, data in Cg[u].items():
+            for v, data in graf_koridor[u].items():
                 nd = du + data["transfer"]
                 if v not in dist or nd < dist[v]:
                     dist[v] = nd
@@ -252,7 +254,8 @@ def main(force: bool = False) -> int:
     )
     print("  per kampus, dari heksagon yang punya halte:")
     print(
-        f"    {'kampus':22s} {'langsung':>9s} {'1 transfer':>11s} {'tidak':>8s}"
+        f"    {'kampus':22s} {'langsung':>9s} "
+        f"{'1 transfer':>11s} {'tidak':>8s}"
     )
     for k in kampus_list:
         sub = per_df.loc[reach.values, k]
@@ -260,7 +263,8 @@ def main(force: bool = False) -> int:
         t = int((sub == 0.60).sum())
         x = int((sub == 0.20).sum())
         print(
-            f"    {k:22s} {d:5d} ({100 * d / len(sub):4.1f}%) {t:5d} ({100 * t / len(sub):4.1f}%) "
+            f"    {k:22s} {d:5d} ({100 * d / len(sub):4.1f}%) "
+            f"{t:5d} ({100 * t / len(sub):4.1f}%) "
             f"{x:5d}"
         )
     print(f"\n  -> {out_path.name}, {per_path.name}")

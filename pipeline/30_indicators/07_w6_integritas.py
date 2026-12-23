@@ -124,10 +124,8 @@ def main(force: bool = False) -> int:
         axis=1,
     )
     edges["f_lebar"] = edges["f_lebar"].fillna(w["f_lebar"].median())
-    print(
-        f"  terapkan ke {len(edges):,} ruas OSM "
-        f"(lebar tertag {int(edges['width'].notna().sum()) if 'width' in edges else 0:,})"
-    )
+    tertag = int(edges["width"].notna().sum()) if "width" in edges else 0
+    print(f"  terapkan ke {len(edges):,} ruas OSM (lebar tertag {tertag:,})")
 
     edges["w6"] = np.clip(model.predict(edges[fitur]), 0.0, 1.0)
     edges["panjang"] = edges.geometry.length
@@ -163,7 +161,8 @@ def main(force: bool = False) -> int:
     if ada.any():
         s = df.loc[ada, "W6_nilai"]
         print(
-            f"  W6: min {s.min():.3f}, median {s.median():.3f}, maks {s.max():.3f}"
+            f"  W6: min {s.min():.3f}, median {s.median():.3f}, "
+            f"maks {s.max():.3f}"
         )
     print(f"  -> {out_path.name}")
     return 0

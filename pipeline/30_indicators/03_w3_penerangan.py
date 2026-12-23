@@ -25,8 +25,8 @@ from pipeline.common.paths import hex_index, masukan
 
 LAYER = masukan("nighttime_light_2023.geojson")
 
-# DN class -> midpoint of its radiance range (nW/sr/cm2). Class 5 is open-ended.
-# Only the order matters after percentile ranking.
+# DN class -> midpoint of its radiance range (nW/sr/cm2). Class 5 is
+# open-ended. Only the order matters after percentile ranking.
 RADIANS = {
     1: 1.5,
     2: 4.0,
@@ -76,7 +76,8 @@ def main(force: bool = False) -> int:
     if ada.any():
         s = df.loc[ada, "w3_radians"]
         print(
-            f"  radians: min {s.min():.1f}, median {s.median():.1f}, maks {s.max():.1f}"
+            f"  radians: min {s.min():.1f}, median {s.median():.1f}, "
+            f"maks {s.max():.1f}"
         )
     print(f"  -> {out_path.name}")
     return 0

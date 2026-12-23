@@ -4,8 +4,8 @@
     python web/scripts/buat_poi.py
 
 Uses the same MAPID layers as pipeline/30_indicators/01_amenity.py, grouped by
-hexagon so the browser needs a single lookup. Lists places inside the cell, while
-M1 and M2 count within 800 m of its centre.
+hexagon so the browser needs a single lookup. Lists places inside the cell,
+while M1 and M2 count within 800 m of its centre.
 
 The output contains MAPID data and is not tracked in git.
 """
@@ -117,7 +117,8 @@ def main() -> int:
     keluaran = {
         "metadata": {
             "catatan": (
-                "POI penyusun indikator Fasilitas, dikelompokkan per heksagon. "
+                "POI penyusun indikator Fasilitas, dikelompokkan per "
+                "heksagon. "
                 "Dibuat web/scripts/buat_poi.py dari reference/mapid/. "
                 "Berisi titik DI DALAM heksagon; skor M1/M2 memakai radius "
                 "800 m dari pusat heksagon, jadi keduanya memang berbeda."
@@ -136,7 +137,8 @@ def main() -> int:
     cacah = Counter(r["k"] for v in per_hex.values() for r in v)
     print()
     print(
-        f"  {total} titik di {len(per_hex)} heksagon; {luar} di luar wilayah studi, {rusak} geometri rusak"
+        f"  {total} titik di {len(per_hex)} heksagon; "
+        f"{luar} di luar wilayah studi, {rusak} geometri rusak"
     )
     print(f"  sebaran kategori: {dict(cacah)}")
     isi = sorted((len(v) for v in per_hex.values()), reverse=True)

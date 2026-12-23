@@ -20,7 +20,7 @@ import osmnx as ox
 import pandas as pd
 
 from pipeline.common.cache import cached, interim
-from pipeline.common.geo import CRS_UTM49S, CRS_WGS84, hex_polygons
+from pipeline.common.geo import CRS_WGS84
 from pipeline.common.paths import hex_index
 
 MIN_DEGREE = 3
@@ -34,18 +34,18 @@ def main(force: bool = False) -> int:
     G = ox.load_graphml(interim("walk_graph.graphml"))
 
     # A two-way street is one connection, not two.
-    Und = G.to_undirected()
-    inter = [n for n, deg in Und.degree() if deg >= MIN_DEGREE]
+    tak_berarah = G.to_undirected()
+    inter = [n for n, deg in tak_berarah.degree() if deg >= MIN_DEGREE]
     print(
-        f"  {Und.number_of_nodes():,} simpul -> {len(inter):,} simpang "
-        f"(derajat >= {MIN_DEGREE})"
+        f"  {tak_berarah.number_of_nodes():,} simpul -> {len(inter):,} "
+        f"simpang (derajat >= {MIN_DEGREE})"
     )
 
     pts = gpd.GeoDataFrame(
         {"node": inter},
         geometry=gpd.points_from_xy(
-            [Und.nodes[n]["x"] for n in inter],
-            [Und.nodes[n]["y"] for n in inter],
+            [tak_berarah.nodes[n]["x"] for n in inter],
+            [tak_berarah.nodes[n]["y"] for n in inter],
         ),
         crs=CRS_WGS84,
     )

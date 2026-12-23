@@ -21,7 +21,6 @@ PUBLIC = ROOT / "web" / "public"
 TARGET = {
     "grahantara-wordmark.svg": [160, 590],
     "grahantara-mark.svg": [256],
-    "favicon.svg": [256],
 }
 
 POLA = re.compile(rb"data:image/png;base64,([A-Za-z0-9+/=]+)")
@@ -53,7 +52,7 @@ def main() -> None:
             data = (PUBLIC / nama).read_bytes()
         idx = 0
 
-        def ganti(m: re.Match) -> bytes:
+        def ganti(m: re.Match, nama=nama, targets=targets) -> bytes:
             nonlocal idx
             idx += 1
             asli = base64.b64decode(m.group(1))
@@ -71,14 +70,16 @@ def main() -> None:
             hasil.save(buf, format="PNG", optimize=True)
             print(
                 f"  {nama} image#{idx}: {ukuran_asal} {mode} -> {hasil.size} "
-                f"({len(asli) / 1024:.1f} KB -> {buf.getbuffer().nbytes / 1024:.1f} KB)"
+                f"({len(asli) / 1024:.1f} KB -> "
+                f"{buf.getbuffer().nbytes / 1024:.1f} KB)"
             )
             return b"data:image/png;base64," + base64.b64encode(buf.getvalue())
 
         keluaran = POLA.sub(ganti, data)
         (PUBLIC / nama).write_bytes(keluaran)
         print(
-            f"{nama}: {len(data) / 1024:.1f} KB -> {len(keluaran) / 1024:.1f} KB, "
+            f"{nama}: {len(data) / 1024:.1f} KB -> "
+            f"{len(keluaran) / 1024:.1f} KB, "
             f"{idx} image"
         )
 

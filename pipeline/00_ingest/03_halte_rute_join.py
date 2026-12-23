@@ -107,14 +107,16 @@ def main(force: bool = False) -> int:
     halte.to_parquet(out)
     served = (halte["n_koridor"] > 0).sum()
     print(
-        f"  dipangkas ke wilayah studi +{KEEP_BUFFER_M} m: {before} -> {len(halte)}"
+        f"  dipangkas ke wilayah studi +{KEEP_BUFFER_M} m: "
+        f"{before} -> {len(halte)}"
     )
     print(
         f"  halte dengan koridor diketahui: {served} "
         f"({100 * served / len(halte):.1f}%)"
     )
+    dilayani = halte.loc[halte.n_koridor > 0, "n_koridor"]
     print(
-        f"  koridor per halte: median {int(halte.loc[halte.n_koridor > 0, 'n_koridor'].median())}, "
+        f"  koridor per halte: median {int(dilayani.median())}, "
         f"maks {halte['n_koridor'].max()}"
     )
     print(f"  -> {out.name}")
