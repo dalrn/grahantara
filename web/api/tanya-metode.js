@@ -33,7 +33,7 @@ const KATA_TOPIK = [
       "survei",
     ],
     jawaban:
-      "Sumber data: dataset MAPID, OpenStreetMap, Sentinel-2, VIIRS, dan survei lapangan tim. Analisis spasial memakai QGIS, Python geospatial (GeoPandas, OSMnx, NetworkX, H3), dan Google Earth Engine.",
+      "Sumber data: dataset MAPID, OpenStreetMap, Sentinel-2, VIIRS, dan survei lapangan tim. Sebagian nilai indikator, terutama harga dan keramaian, adalah estimasi. Analisis spasial memakai QGIS, Python geospatial (GeoPandas, OSMnx, NetworkX, H3), dan Google Earth Engine.",
   },
   {
     kata: ["ai", "model bahasa", "llm", "chatbot", "fungsi ai"],

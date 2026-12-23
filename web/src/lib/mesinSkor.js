@@ -5,7 +5,7 @@ const DIMENSI = ["connectivity", "affordability", "amenity", "walkability"];
 
 export function siapkanMesin(featureCollection) {
   const n = featureCollection.features.length;
-  const h3 = new Array(n);
+  const h3 = Array.from({ length: n });
   const L = {};
   // 1 bila dimensi punya data. Dimensi kosong ditulis 0 pada subskor tetapi
   // dikeluarkan dari skor, sama seperti di pipeline.

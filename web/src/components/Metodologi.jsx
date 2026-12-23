@@ -10,12 +10,14 @@ import {
   NAMA_DIMENSI,
   DIMENSI_UI,
   LABEL_SUMBER,
+  labelEstimasi,
 } from "../lib/kamus";
 import { BOBOT_DEFAULT, BOBOT_INDIKATOR } from "../config";
 import {
   DEFINISI,
   RINGKASAN,
   PENJELASAN_MODEL,
+  CAKUPAN_ESTIMASI,
   LABEL_PRESISI,
 } from "../content/metodologi.js";
 
@@ -369,9 +371,9 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                                 {ik.satuan}
                               </span>
                             )}
-                            {d.estimasi && (
+                            {labelEstimasi(k) && (
                               <span className="definisi-estimasi">
-                                estimasi
+                                {labelEstimasi(k).toLowerCase()}
                               </span>
                             )}
                           </span>
@@ -655,8 +657,9 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                   {indikatorKosong.length === 0 &&
                   indikatorSebagian.length === 0 ? (
                     <>
-                      Seluruh {URUTAN_INDIKATOR.length} indikator tercakup penuh
-                      pada {formatBilangan(jumlah)} heksagon (100%).
+                      Seluruh {URUTAN_INDIKATOR.length} indikator terisi pada{" "}
+                      {formatBilangan(jumlah)} heksagon, tetapi sebagian
+                      nilainya adalah estimasi.
                     </>
                   ) : (
                     <>
@@ -673,11 +676,14 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                       )}
                       .
                     </>
-                  )}{" "}
-                  Cakupan yang jujur lebih bernilai daripada tabel yang terlihat
-                  penuh.
+                  )}
                 </p>
               )}
+              <ul className="metodologi-ul">
+                {CAKUPAN_ESTIMASI.map((teks) => (
+                  <li key={teks}>{teks}</li>
+                ))}
+              </ul>
               <Lipatan
                 ringkas={`Cakupan per indikator (${URUTAN_INDIKATOR.length} baris)`}
               >
@@ -930,7 +936,8 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                   Harga sewa berasal dari{" "}
                   {kosTotal ? formatBilangan(kosTotal) : "-"} titik survei.
                   Sebagian dari media sosial dan spanduk, bukan seluruhnya
-                  wawancara langsung.
+                  wawancara langsung. Harga di kawasan yang tidak disurvei
+                  adalah estimasi kasar.
                 </li>
                 <li>
                   Sebagian koordinat kos adalah perkiraan tingkat ruas jalan,
@@ -945,6 +952,12 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                   {NAMA_INDIKATOR.W6_integritas_jalur} adalah hasil{" "}
                   <b>estimasi model</b>, bukan pengukuran langsung di tiap ruas.
                   Penjelasan lengkapnya ada di bawah.
+                </li>
+                <li>
+                  {NAMA_INDIKATOR.A2_harga_makan} dan{" "}
+                  {NAMA_INDIKATOR.M3_keramaian} seluruhnya estimasi, sedangkan{" "}
+                  {NAMA_INDIKATOR.A1_harga_kos}, {NAMA_INDIKATOR.M2_keragaman},
+                  dan {NAMA_INDIKATOR.W4_banjir} sebagian estimasi.
                 </li>
                 <li>
                   Skor bersifat relatif terhadap wilayah studi, bukan nilai

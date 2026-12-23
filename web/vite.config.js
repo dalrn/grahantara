@@ -6,6 +6,9 @@ function localApi() {
   const endpoints = new Set([
     "parse-preference",
     "explain-score",
+    "explain-followup",
+    "tanya-metode",
+    "health",
     "compare",
     "route",
   ]);

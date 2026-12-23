@@ -38,15 +38,16 @@ export const DEFINISI = {
   A1_harga_kos: {
     ukur: "Harga sewa kos bulanan di sekitar kawasan.",
     rumus: "Harga median, arahnya dibalik sebelum dijadikan peringkat.",
-    cakupan: "Kos hasil survei lapangan.",
+    cakupan:
+      "Terukur di 153 heksagon sekitar kos yang disurvei; 1.981 heksagon lainnya estimasi.",
     arah: "Makin murah, makin tinggi nilainya.",
     catatan:
-      "Indikator ini TIDAK dimodelkan. Validasi silang leave-one-out atas label harga memberi R² negatif untuk Ridge maupun RandomForest, keduanya lebih buruk daripada sekadar menebak rata-rata. Sebabnya struktural: sebagian besar ragam harga terjadi antar-kos di jalan yang sama (ukuran kamar, kamar mandi dalam, usia bangunan), dan tidak satu pun dari itu bersifat spasial.",
+      "Harga sulit ditaksir dari lokasi, jadi nilai estimasinya perlu dibaca sebagai perkiraan kasar. Validasi silang leave-one-out atas label harga memberi R² negatif untuk Ridge maupun RandomForest, keduanya lebih buruk daripada sekadar menebak rata-rata. Sebabnya struktural: sebagian besar ragam harga terjadi antar-kos di jalan yang sama (ukuran kamar, kamar mandi dalam, usia bangunan), dan tidak satu pun dari itu bersifat spasial.",
   },
   A2_harga_makan: {
     ukur: "Harga satu porsi makan di warung sekitar kawasan.",
     rumus: "Harga median, arahnya dibalik sebelum dijadikan peringkat.",
-    cakupan: "Titik ekonomi hasil survei lapangan.",
+    cakupan: "Seluruh heksagon diisi estimasi.",
     arah: "Makin murah, makin tinggi nilainya.",
   },
   M1_kepadatan_makan: {
@@ -62,15 +63,16 @@ export const DEFINISI = {
     ukur: "Seberapa beragam jenis tempat makan, bukan hanya berapa banyak.",
     rumus:
       "Indeks keragaman Shannon atas kategori tempat makan, dinormalisasi dengan dibagi log(jumlah kategori yang hadir) sehingga hasilnya berada di 0 sampai 1.",
-    cakupan: "Radius 800 m, kategori sama dengan kepadatan tempat makan.",
+    cakupan:
+      "Radius 800 m, kategori sama dengan kepadatan tempat makan. Terhitung di 1.594 heksagon; 540 heksagon lainnya estimasi.",
     arah: "Makin merata sebaran antar kategori, makin tinggi nilainya.",
     catatan:
-      "Satu kategori saja bernilai 0, tidak ada keragaman. Tanpa tempat makan sama sekali, hasilnya kosong dan bukan 0: tidak ada yang bisa diukur keragamannya.",
+      "Satu kategori saja bernilai 0, tidak ada keragaman. Heksagon tanpa tempat makan dalam radius itu diisi estimasi.",
   },
   M3_keramaian: {
     ukur: "Seberapa ramai kawasan dilalui orang.",
-    rumus: "Cacah pejalan per 10 menit pada titik pengamatan.",
-    cakupan: "Titik pengamatan survei lapangan.",
+    rumus: "Cacah pejalan per 10 menit.",
+    cakupan: "Seluruh heksagon diisi estimasi.",
     arah: "Makin ramai, makin tinggi nilainya.",
   },
   M4_layanan_harian: {
@@ -108,7 +110,7 @@ export const DEFINISI = {
     ukur: "Keamanan kawasan dari genangan dan banjir.",
     rumus: "1 - indeks bahaya banjir",
     cakupan:
-      "Lapisan wilayah bahaya banjir, berbobot luas bila satu heksagon melintasi beberapa poligon.",
+      "Lapisan wilayah bahaya banjir, berbobot luas bila satu heksagon melintasi beberapa poligon. Terpetakan di 301 heksagon; 1.833 heksagon lainnya estimasi.",
     arah: "Makin aman dari genangan, makin tinggi nilainya.",
   },
   W5_tekanan_lalin: {
@@ -126,14 +128,13 @@ export const DEFINISI = {
       "Ditaksir dari kelas jalan dan lebar jalan, lalu dirata-ratakan berbobot PANJANG jalan di dalam heksagon, sehingga kawasan dinilai dari jalur yang benar-benar dilewati pejalan.",
     cakupan: "Seluruh ruas jalan OpenStreetMap di dalam heksagon.",
     arah: "Makin utuh jalur pejalannya, makin tinggi nilainya.",
-    estimasi: true,
   },
 };
 
 export const RINGKASAN = [
   "Grahantara menilai kawasan tempat tinggal di sabuk kampus Sleman, bukan menilai bangunan kos satu per satu.",
   "Wilayah studi dibagi menjadi heksagon seluas sekitar 0,1 km², lalu tiap heksagon dinilai pada empat hal: akses transportasi, biaya, fasilitas, dan kenyamanan berjalan kaki.",
-  "Penilaiannya memakai 16 indikator dari OpenStreetMap, lapisan data MAPID, citra satelit Sentinel-2, dan survei lapangan tim.",
+  "Penilaiannya memakai 16 indikator dari OpenStreetMap, lapisan data MAPID, citra satelit Sentinel-2, dan survei lapangan tim. Sebagian nilainya adalah estimasi.",
   "Tiap indikator diubah menjadi peringkat terhadap seluruh wilayah studi, digabung menjadi nilai per dimensi, lalu keempat dimensi digabung menjadi satu skor dengan bobot yang bisa diubah pengguna.",
   "Skor tinggi berarti kawasan itu lebih sesuai dibandingkan kawasan lain di Sleman. Itu peringkat, bukan nilai mutlak, dan bukan jaminan bahwa setiap kos di dalamnya cocok.",
 ];
@@ -144,7 +145,15 @@ export const PENJELASAN_MODEL = [
   "Keputusan memodelkan diuji, bukan diasumsikan. Dengan validasi silang leave-one-out atas ruas survei: menebak rata-rata memberi R² 0,000; kelas jalan saja R² +0,262; kelas jalan ditambah lebar R² +0,394 dengan galat rata-rata 0,197. Model dipakai karena menjelaskan sekitar 39% ragam, jauh lebih baik daripada menebak.",
   "Yang membuatnya bekerja adalah keteraturan tata kota yang nyata: jalan arteri diberi trotoar, gang tidak. Pada ruas survei, rata-rata keutuhan jalur di jalan raya 0,449 sementara di gang 0,044.",
   "Kepadatan kendaraan sengaja TIDAK dipakai sebagai fitur meski menambah sedikit ketepatan, karena angkanya berasal dari survei yang sama dan indikator ketenangan lalu lintas sudah memakai kelas jalan yang sama. Memasukkannya berarti menghitung satu fitur dua kali.",
-  "Indikator ini selalu diberi penanda 'estimasi' di antarmuka. Harga kos, yang diuji dengan cara yang sama, justru TIDAK dimodelkan karena hasilnya lebih buruk daripada menebak rata-rata.",
+  "Indikator ini selalu diberi penanda 'estimasi' di antarmuka. Model serupa untuk harga kos memberi hasil lebih buruk daripada menebak rata-rata.",
+];
+
+export const CAKUPAN_ESTIMASI = [
+  "Harga makan dan keramaian kawasan: seluruhnya estimasi.",
+  "Harga sewa kos: 153 heksagon terukur, 1.981 estimasi.",
+  "Keragaman kuliner: 1.594 heksagon terhitung, 540 estimasi.",
+  "Keamanan dari genangan: 301 heksagon terpetakan, 1.833 estimasi.",
+  "Jalur pejalan kaki: seluruhnya hasil model yang dilatih pada ruas survei.",
 ];
 
 export const LABEL_PRESISI = {
