@@ -1,7 +1,12 @@
 import { panggilDeepseek, parseJsonLonggar } from "./_klienLLM.js";
 import { DAFTAR_KAMPUS } from "./_daftarKampus.js";
 
-const BOBOT_BAWAAN = { connectivity: 40, affordability: 25, amenity: 20, walkability: 15 };
+const BOBOT_BAWAAN = {
+  connectivity: 40,
+  affordability: 25,
+  amenity: 20,
+  walkability: 15,
+};
 
 function bobotBawaanSalin() {
   return { ...BOBOT_BAWAAN };
@@ -38,22 +43,53 @@ function fallback(teks, msLatensi) {
   const t = teks.toLowerCase();
   const bobot = bobotBawaanSalin();
   const aturan = [
-    [["halte", "bus", "trans jogja", "krl", "stasiun", "transport", "kampus", "dekat"], "connectivity"],
-    [["murah", "budget", "anggaran", "hemat", "ekonomis", "ribu", "juta"], "affordability"],
-    [["warung", "makan", "kuliner", "minimarket", "apotek", "jajan"], "amenity"],
-    [["jalan kaki", "trotoar", "teduh", "aman", "banjir", "gelap", "terang"], "walkability"],
+    [
+      [
+        "halte",
+        "bus",
+        "trans jogja",
+        "krl",
+        "stasiun",
+        "transport",
+        "kampus",
+        "dekat",
+      ],
+      "connectivity",
+    ],
+    [
+      ["murah", "budget", "anggaran", "hemat", "ekonomis", "ribu", "juta"],
+      "affordability",
+    ],
+    [
+      ["warung", "makan", "kuliner", "minimarket", "apotek", "jajan"],
+      "amenity",
+    ],
+    [
+      ["jalan kaki", "trotoar", "teduh", "aman", "banjir", "gelap", "terang"],
+      "walkability",
+    ],
   ];
   for (const [kata, dimensi] of aturan) {
-    if (kata.some((k) => t.includes(k))) bobot[dimensi] = Math.min(100, bobot[dimensi] + 20);
+    if (kata.some((k) => t.includes(k)))
+      bobot[dimensi] = Math.min(100, bobot[dimensi] + 20);
   }
-  // Kategori tempat masih bisa dideteksi andal tanpa AI: kata kuncinya
-  // harfiah. Ini yang membuat "dekat apotek" tetap menyorot apotek walau
-  // layanan bahasa sedang mati.
+  // Kategori tempat tetap dapat dikenali dari kata kunci tanpa AI.
   const kataKategori = [
     [["apotek", "obat"], "apotek"],
     [["minimarket", "indomaret", "alfamart"], "minimarket"],
     [["kelontong", "warung kelontong"], "warung"],
-    [["tempat makan", "kuliner", "jajan", "warung makan", "kafe", "cafe", "makan"], "makan"],
+    [
+      [
+        "tempat makan",
+        "kuliner",
+        "jajan",
+        "warung makan",
+        "kafe",
+        "cafe",
+        "makan",
+      ],
+      "makan",
+    ],
   ];
   const kategoriPoi = [];
   for (const [kata, kat] of kataKategori) {
@@ -64,9 +100,6 @@ function fallback(teks, msLatensi) {
     anggaran: cocokAnggaran(teks),
     bobot,
     ringkas: "Diproses tanpa AI karena layanan tidak merespons.",
-    // Tanpa AI, memisahkan bagian "ekstra" dari teks bebas tidak bisa
-    // dilakukan andal. Lebih baik tidak menampilkan catatan sama sekali
-    // daripada menampilkan seluruh prompt lagi.
     catatanEkstra: [],
     penekanan: null,
     kategoriPoi,
@@ -80,7 +113,12 @@ function validasiKetat(raw, msLatensi) {
   let bobotDiganti = false;
   const b = raw?.bobot;
   let bobot = null;
-  if (b && ["connectivity", "affordability", "amenity", "walkability"].every((k) => typeof b[k] === "number" && b[k] >= 0 && b[k] <= 100)) {
+  if (
+    b &&
+    ["connectivity", "affordability", "amenity", "walkability"].every(
+      (k) => typeof b[k] === "number" && b[k] >= 0 && b[k] <= 100,
+    )
+  ) {
     bobot = {
       connectivity: b.connectivity,
       affordability: b.affordability,
@@ -100,11 +138,8 @@ function validasiKetat(raw, msLatensi) {
   ) {
     anggaran = raw.anggaran;
   }
-  const ringkas = typeof raw?.ringkas === "string" ? raw.ringkas.slice(0, 200) : "";
-  // Larik, bukan satu frasa: satu kalimat pengguna sering memuat beberapa
-  // syarat sekaligus ("tempat makan saja yang penting" DAN "10 menit ke
-  // kampus"), dan memaksanya jadi satu frasa membuat sisanya hilang diam-diam.
-  // Bentuk lama (string) tetap diterima supaya respons lama tidak pecah.
+  const ringkas =
+    typeof raw?.ringkas === "string" ? raw.ringkas.slice(0, 200) : "";
   const catatanEkstra = (() => {
     const r = raw?.catatanEkstra;
     const bersih = (x) =>
@@ -115,15 +150,25 @@ function validasiKetat(raw, msLatensi) {
   })();
   const PENEKANAN_SAH = new Set(["makan", "layanan", "transit"]);
   const penekanan = PENEKANAN_SAH.has(raw?.penekanan) ? raw.penekanan : null;
-  // Kategori tempat yang disebut spesifik. Terpisah dari `penekanan` karena
-  // bobot indikator tidak bisa membedakannya: layanan harian adalah SATU
-  // indikator gabungan apotek + minimarket + warung. Yang bisa dibedakan
-  // hanya daftar tempatnya, dan di sana ketiganya tercatat terpisah.
   const KATEGORI_SAH = new Set(["makan", "warung", "minimarket", "apotek"]);
   const kategoriPoi = Array.isArray(raw?.kategoriPoi)
-    ? [...new Set(raw.kategoriPoi.filter((k) => KATEGORI_SAH.has(k)))].slice(0, 4)
+    ? [...new Set(raw.kategoriPoi.filter((k) => KATEGORI_SAH.has(k)))].slice(
+        0,
+        4,
+      )
     : [];
-  return { kampus, anggaran, bobot, ringkas, catatanEkstra, penekanan, kategoriPoi, sumber: "llm", bobotDiganti, msLatensi };
+  return {
+    kampus,
+    anggaran,
+    bobot,
+    ringkas,
+    catatanEkstra,
+    penekanan,
+    kategoriPoi,
+    sumber: "llm",
+    bobotDiganti,
+    msLatensi,
+  };
 }
 
 export default async function handler(req, res) {
@@ -138,7 +183,9 @@ export default async function handler(req, res) {
     teks = null;
   }
   if (typeof teks !== "string" || teks.length < 1 || teks.length > 500) {
-    res.status(400).json({ galat: "Teks wajib diisi, panjang 1 sampai 500 karakter." });
+    res
+      .status(400)
+      .json({ galat: "Teks wajib diisi, panjang 1 sampai 500 karakter." });
     return;
   }
 

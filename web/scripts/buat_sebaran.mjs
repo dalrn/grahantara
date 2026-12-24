@@ -1,17 +1,8 @@
 /**
- * Menghitung statistik sebaran subskor tiap dimensi dari hexagons.geojson,
- * lalu menulisnya sebagai konstanta di api/_sebaran.js.
+ * Menghitung sebaran subskor tiap dimensi dan menulisnya ke api/_sebaran.js.
+ * Jalankan ulang setiap kali hexagons.geojson berubah:
  *
  *     node scripts/buat_sebaran.mjs
- *
- * DIJALANKAN SEKALI, bukan per permintaan. Endpoint AI membutuhkan angka ini
- * untuk tahu apakah subskor 27 itu rendah dan apakah selisih 6 poin itu besar,
- * dan menghitungnya ulang untuk tiap permintaan berarti membaca berkas 4 MB
- * di dalam fungsi serverless yang punya batas waktu.
- *
- * Jalankan ulang setiap kali pipeline menghasilkan hexagons.geojson baru.
- * `dihitungDari` pada keluarannya mencatat versi data sumbernya, jadi
- * ketidakcocokan bisa terlihat.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,7 +14,6 @@ const TUJUAN = path.join(AKAR, "api", "_sebaran.js");
 
 const DIMENSI = ["connectivity", "affordability", "amenity", "walkability"];
 
-/** Persentil tipe "nearest-rank" atas larik yang SUDAH terurut menaik. */
 function persentil(urut, q) {
   if (!urut.length) return null;
   const pos = (urut.length - 1) * q;
@@ -37,7 +27,7 @@ function statistik(nilai) {
   const urut = [...nilai].sort((a, b) => a - b);
   const n = urut.length;
   const rata = urut.reduce((a, b) => a + b, 0) / n;
-  // Simpangan baku populasi: ini seluruh wilayah studi, bukan sampel darinya.
+  // Simpangan baku populasi, karena datanya mencakup seluruh wilayah studi.
   const ragam = urut.reduce((a, b) => a + (b - rata) ** 2, 0) / n;
   return {
     n,
@@ -54,8 +44,6 @@ const data = JSON.parse(fs.readFileSync(SUMBER, "utf-8"));
 const fitur = data.features;
 
 const sebaran = {};
-// Larik subskor terurut per dimensi, dipakai mengubah subskor mana pun jadi
-// persentil tanpa menyimpan 2.134 angka per dimensi di berkas keluaran.
 const terurut = {};
 for (const d of DIMENSI) {
   const nilai = fitur
@@ -68,14 +56,12 @@ for (const d of DIMENSI) {
 
 const skorTotal = statistik(fitur.map((f) => f.properties.skor));
 
-// Alih-alih menyimpan seluruh nilai, simpan 101 titik kuantil per dimensi
-// (0%, 1%, ... 100%). Mencari persentil sebuah subskor cukup dengan mencari
-// posisi sisip di larik 101 elemen itu, cukup presisi untuk kalimat seperti
-// "termasuk 20% terendah", dan berkasnya tetap kecil.
+// Simpan 101 titik kuantil saja agar berkas keluarannya kecil.
 const kuantil = {};
 for (const d of DIMENSI) {
-  kuantil[d] = Array.from({ length: 101 }, (_, i) =>
-    +persentil(terurut[d], i / 100).toFixed(2),
+  kuantil[d] = Array.from(
+    { length: 101 },
+    (_, i) => +persentil(terurut[d], i / 100).toFixed(2),
   );
 }
 
@@ -104,7 +90,9 @@ export const KUANTIL = ${JSON.stringify(kuantil)};
 fs.writeFileSync(TUJUAN, isi, "utf-8");
 
 console.log(`Data versi ${data.metadata?.versi} - ${fitur.length} heksagon`);
-console.log(`skor total      median ${skorTotal.median}  sd ${skorTotal.simpanganBaku}  p5 ${skorTotal.p5}  p95 ${skorTotal.p95}`);
+console.log(
+  `skor total      median ${skorTotal.median}  sd ${skorTotal.simpanganBaku}  p5 ${skorTotal.p5}  p95 ${skorTotal.p95}`,
+);
 for (const d of DIMENSI) {
   const s = sebaran[d];
   console.log(

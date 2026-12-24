@@ -4,10 +4,7 @@ Analisis spasial offline. Masukan: OSM, MAPID, Sentinel-2, survei lapangan.
 Keluaran: `web/public/data/hexagons.geojson` sesuai
 `contracts/hexagon.schema.json`.
 
-Alasan di balik tiap keputusan, termasuk yang salah lalu diperbaiki, ada di
-[`docs/PIPELINE_LOG.md`](../docs/PIPELINE_LOG.md).
-Ringkasan untuk pembaca luar ada di
-[`docs/METHODOLOGY.md`](../docs/METHODOLOGY.md).
+Metodenya dijelaskan di [`docs/METHODOLOGY.md`](../docs/METHODOLOGY.md).
 
 ## Pasang
 
@@ -17,19 +14,15 @@ cp .env.example .env          # lalu isi kuncinya
 earthengine authenticate      # sekali saja, untuk W2
 ```
 
-Isi `.env` (berkas ini di-.gitignore; **jangan** mengisi `.env.example`):
+Isi `.env`:
 
 | Kunci | Untuk |
 |---|---|
 | `MAPID_API_KEY_MISSION` | Activities API |
-| `MAPID_API_KEY_DATA` | Open API layer geoserver |
-| `MAPID_PROJECT_ID` | id proyek MAPID |
 | `EE_PROJECT` | Google Earth Engine (W2) |
 
-Beberapa layer MAPID **diekspor manual** ke `data/raw/mapid/`, bukan lewat API,
-karena `get_layer` berplafon keras 200 fitur. Daftarnya di
-[`docs/MAPID_UNDUH.md`](../docs/MAPID_UNDUH.md), kegunaan tiap layer di
-[`docs/MAPID_PENGGUNAAN.md`](../docs/MAPID_PENGGUNAAN.md).
+Layer MAPID dan hasil survei tidak disertakan di repo. Daftar berkas yang harus
+disiapkan ada di [`data/README.md`](../data/README.md).
 
 ## Jalankan
 
@@ -43,6 +36,10 @@ python pipeline/run_all.py --dry-run   # lihat daftar langkah saja
 Tiap langkah menyimpan cache-nya sendiri, jadi menjalankan ulang tanpa `--force`
 hampir tidak melakukan apa-apa. Yang lama hanya unduhan OSM dan reduksi Earth
 Engine.
+
+`hexagons.geojson` yang diterbitkan juga memuat nilai estimasi yang tidak
+dihasilkan pipeline ini, jadi menimpanya dengan keluaran pipeline akan
+menghilangkan nilai tersebut.
 
 Setelah hasilnya diperiksa, salin ke frontend:
 
@@ -69,8 +66,8 @@ python pipeline/tests/validate_schema.py <geojson>                # kesesuaian s
 python pipeline/tests/test_keluaran.py [geojson]                  # 20 uji invarian
 ```
 
-`run_all.py` menjalankan ketiganya di akhir. `test_keluaran.py` memeriksa hal
-yang **lolos skema tapi tetap salah**: himpunan heksagon yang bergeser dari
+`run_all.py` menjalankan ketiganya di akhir. `test_keluaran.py` memeriksa
+kesalahan yang tidak tertangkap skema: himpunan heksagon yang bergeser dari
 indeks beku, skor yang tidak cocok dengan subskornya sendiri, `tidak_tersedia`
 yang bocor jadi angka, atau geometri di luar wilayah studi.
 
@@ -83,12 +80,12 @@ Impor dari sini, jangan definisikan ulang konstanta per tahap.
 - `cache`, pemuat `.env`, lewati langkah yang sudah ada
 - `indicators`, `ecdf_percentile()`, `indikator()`, `subskor()`, `skor_akhir()`
 
-Tiga aturan kontrak ditegakkan di `indicators.py` dan tidak boleh diakali:
+Tiga aturan kontrak ditegakkan di `indicators.py`:
 
 1. Normalisasi selalu **peringkat persentil ECDF**, bukan nilai absolut.
 2. `tidak_tersedia` **dikeluarkan** dan bobot dinormalisasi ulang, di tingkat
-   indikator maupun di tingkat dimensi. **Tidak ada imputasi 0,5.** Jangan
-   pernah menulis `0` untuk "tidak tahu".
+   indikator maupun di tingkat dimensi. Pipeline tidak mengisi nilai yang
+   hilang.
 3. Skor akhir adalah **rata-rata geometrik terbobot**, satu dimensi mendekati
    nol menyeret total.
 

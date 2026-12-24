@@ -1,17 +1,6 @@
-/**
- * Mengubah objek temuan jadi satu baris teks untuk prompt.
- *
- * Bentuknya sengaja dibuat terbaca sebagai HASIL PERHITUNGAN, bukan sebagai
- * data mentah: tiap baris diawali penanda jenis dalam huruf kapital, supaya
- * model bisa dirujuk ke jenis tertentu di aturan prompt ("bila ada temuan
- * bertanda KONFLIK PRIORITAS, ...") tanpa perlu menebak.
- *
- * Tidak ada angka berdesimal yang bocor ke sini: semua sudah dibulatkan di
- * lapisan temuan.
- */
+/** Mengubah objek temuan menjadi satu baris teks untuk prompt. */
 import { JENIS } from "./_temuan.js";
 
-/** Satu baris konteks posisi dimensi. */
 export function kalimatKonteks(k) {
   if (k.jenis === JENIS.POSISI_DIMENSI) {
     return `- ${k.nama}: ${k.subskor} dari 100, tergolong ${k.tingkat} (lebih baik daripada ${k.persentil}% kawasan lain; median wilayah ${Math.round(k.medianWilayah)})`;
@@ -24,7 +13,6 @@ export function kalimatKonteks(k) {
   return `- ${JSON.stringify(k)}`;
 }
 
-/** Satu baris temuan. */
 export function kalimatTemuan(t) {
   switch (t.jenis) {
     case JENIS.KONFLIK_PRIORITAS:
@@ -34,7 +22,7 @@ export function kalimatTemuan(t) {
       return `- KEUNGGULAN BERTUMPU SATU HAL: ${t.nama} tergolong kuat (${t.subskor}), tetapi hampir seluruhnya ditopang "${t.penopang}". Tanpa indikator itu nilainya ${t.tanpaPenopang}, di bawah median wilayah ${Math.round(t.medianWilayah)}.`;
 
     case JENIS.BERGANTUNG_TAKSIRAN:
-      return `- BERGANTUNG ANGKA TAKSIRAN: kekuatan ${t.nama} sebagian bersandar pada ${t.indikator.join(", ")}, yang nilainya ditaksir model, bukan diukur langsung.`;
+      return `- BERGANTUNG ANGKA TAKSIRAN: kekuatan ${t.nama} sebagian bersandar pada ${t.indikator.join(", ")}, yang nilainya ditaksir, bukan diukur langsung.`;
 
     case JENIS.SEBARAN_TERBELAH:
       return `- SEBARAN TERBELAH: di dalam ${t.nama}, "${t.tertinggi}" jauh lebih baik daripada "${t.terendah}". Nilai rata-ratanya menyembunyikan perbedaan setajam itu.`;
@@ -49,7 +37,7 @@ export function kalimatTemuan(t) {
       return `- KEUNGGULAN TIPIS: Kawasan ${t.kawasan} unggul pada ${t.nama}, tetapi justru kalah pada ${t.kalahDi} dari ${t.dari} indikator penyusunnya.`;
 
     case JENIS.UNGGUL_DARI_TAKSIRAN:
-      return `- KEUNGGULAN DARI TAKSIRAN: keunggulan Kawasan ${t.kawasan} pada ${t.nama} disumbang ${t.indikator.join(", ")}, yang nilainya ditaksir model, bukan diukur langsung.`;
+      return `- KEUNGGULAN DARI TAKSIRAN: keunggulan Kawasan ${t.kawasan} pada ${t.nama} disumbang ${t.indikator.join(", ")}, yang nilainya ditaksir, bukan diukur langsung.`;
 
     case JENIS.BUKTI_LAPANGAN: {
       const bagian = [];

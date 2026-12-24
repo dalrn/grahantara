@@ -5,13 +5,10 @@ const DIMENSI = ["connectivity", "affordability", "amenity", "walkability"];
 
 export function siapkanMesin(featureCollection) {
   const n = featureCollection.features.length;
-  const h3 = new Array(n);
+  const h3 = Array.from({ length: n });
   const L = {};
-  // ada[d][i] = 1 kalau dimensi d punya data di heksagon i, 0 kalau tidak.
-  // Dimensi yang seluruh indikatornya tidak_tersedia ditulis 0 pada subskor
-  // demi kesesuaian skema, tapi pipeline MENGELUARKANNYA dari skor, bukan
-  // menilainya 0. Tanpa membedakan keduanya, hitung ulang di klien akan
-  // memberi angka berbeda dari properties.skor pada 1.981 heksagon.
+  // 1 bila dimensi punya data. Dimensi kosong ditulis 0 pada subskor tetapi
+  // dikeluarkan dari skor, sama seperti di pipeline.
   const ada = {};
   for (const d of DIMENSI) {
     L[d] = new Float64Array(n);
@@ -26,13 +23,6 @@ export function siapkanMesin(featureCollection) {
       ada[d][i] = kosong.has(d) ? 0 : 1;
     }
   });
-  // Persentil tiap indikator disimpan juga, supaya PENEKANAN antar-indikator
-  // bisa dihitung ulang di klien (mis. "yang penting tempat makan saja").
-  // Tanpa ini hanya subskor jadi yang tersedia, dan penekanan macam itu
-  // mustahil: bobot antar-indikator terkunci di pipeline.
-  //
-  // Biayanya 16 Float64Array; dibangun sekali saat data dimuat, bukan per
-  // gerakan slider.
   const P = {};
   for (const kel of KELOMPOK_INDIKATOR)
     for (const k of kel.kunci) P[k] = new Float64Array(n).fill(NaN);
@@ -50,12 +40,8 @@ export function siapkanMesin(featureCollection) {
 }
 
 /**
- * Hitung ulang log-subskor satu dimensi dengan bobot indikator yang diubah.
- *
- * `penekanan` memetakan kunci indikator -> pengali bobotnya. Indikator tanpa
- * entri memakai bobot aslinya. Indikator tanpa data tetap DIKELUARKAN dan
- * bobot sisanya dinormalisasi ulang, persis aturan pipeline, kalau tidak,
- * penekanan akan diam-diam mengubah arti data hilang jadi nol.
+ * Hitung ulang log-subskor satu dimensi dengan pengali bobot indikator.
+ * Indikator tanpa data dikeluarkan dan bobot sisanya dinormalisasi ulang.
  */
 export function logSubskorDitekan(mesin, dimensi, penekanan) {
   const kel = KELOMPOK_INDIKATOR.find((x) => x.dimensi === dimensi);
@@ -78,12 +64,9 @@ export function logSubskorDitekan(mesin, dimensi, penekanan) {
   return keluar;
 }
 
-// Skor = 100 * exp(SUM bobot[d] * L[d]) atas dimensi yang ADA saja, dengan
-// bobotnya dinormalisasi ulang. Clamp ke [0,100].
+// Skor = 100 * exp(SUM bobot[d] * L[d]) atas dimensi yang punya data.
 export function hitungSemua(mesin, bobotTernormalisasi, timpaL = null) {
   const { L: Lasli, ada, n } = mesin;
-  // `timpaL` menggantikan log-subskor sebuah dimensi, dipakai saat pengguna
-  // menekankan indikator tertentu. Jalur cepat biasa tidak terpengaruh.
   const L = timpaL ? { ...Lasli, ...timpaL } : Lasli;
   const hasil = new Float64Array(n);
   for (let i = 0; i < n; i++) {
@@ -98,7 +81,6 @@ export function hitungSemua(mesin, bobotTernormalisasi, timpaL = null) {
       hasil[i] = 0;
       continue;
     }
-    // Bagi dengan totalBobot = normalisasi ulang bobot dimensi yang tersisa.
     const skor = 100 * Math.exp(jumlah / totalBobot);
     hasil[i] = Math.min(100, Math.max(0, skor));
   }

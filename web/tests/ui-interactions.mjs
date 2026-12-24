@@ -31,19 +31,12 @@ await page.screenshot({
   fullPage: true,
 });
 await page.setViewportSize({ width: 1440, height: 1000 });
-// Beranda dua tahap. Tahap 1 mengirim narasi ke /api/parse-preference, tahap
-// 2 menampilkan hasilnya sebagai kontrol terisi untuk dikoreksi.
 await page
   .locator("#needs")
   .fill("maba UGM, budget 800 ribuan, penting deket halte dan warung murah");
 await page.getByRole("button", { name: "Lanjut", exact: true }).click();
 await page.getByRole("button", { name: "Lihat peta", exact: true }).waitFor();
-// Prioritas disetel eksplisit supaya nilai yang diharapkan di slider peta
-// tidak bergantung pada tebakan model. Kosongkan dulu: saat kuota dua sudah
-// penuh, opsi yang belum terpilih memang disabled, itu perilaku yang
-// disengaja, jadi klik langsung akan menggantung.
-// Nama aksesibel tombol memuat persentasenya juga ("Biaya 40%"), jadi
-// pencocokan lewat .pilih-nama, bukan getByRole exact.
+// Kosongkan pilihan lebih dulu; opsi lain nonaktif saat kuota dua sudah penuh.
 while ((await page.locator(".pilih-opsi.is-aktif").count()) > 0) {
   await page.locator(".pilih-opsi.is-aktif").first().click();
 }
@@ -67,10 +60,9 @@ await page.waitForFunction(
 );
 await page.waitForTimeout(900);
 await page.screenshot({ path: "test-results/qa-map-weights.png" });
-// Bobot beranda mendarat di slider peta: dimensi terpilih 40, sisanya 10.
-const nilaiSlider = await page.getByRole("slider").evaluateAll((els) =>
-  els.slice(0, 4).map((e) => Number(e.value)),
-);
+const nilaiSlider = await page
+  .getByRole("slider")
+  .evaluateAll((els) => els.slice(0, 4).map((e) => Number(e.value)));
 assert.deepEqual(
   [...nilaiSlider].sort((a, b) => a - b),
   [10, 10, 10, 40],

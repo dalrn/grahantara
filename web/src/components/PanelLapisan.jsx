@@ -51,9 +51,6 @@ export default function PanelLapisan({
               </label>
             );
           })}
-          {/* Jalan pintas disebut sesuai PERANGKAT, tidak keduanya sekaligus.
-              Jalan yang selalu terlihat disebut lebih dulu: tombol di dalam
-              panel kos, bukan kombinasi tombol. */}
           {lapisanAktif.kos && (
             <p className="pt-2 text-xs text-slate-400">
               Pin rumah menandai kos; warnanya mengikuti skor kawasan. Klik satu

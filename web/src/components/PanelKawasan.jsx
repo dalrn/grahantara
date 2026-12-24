@@ -14,7 +14,7 @@ import { BOBOT_DEFAULT } from "../config";
 import BarisIndikator, { Lencana } from "./BarisIndikator";
 import DaftarPoi from "./DaftarPoi";
 
-// MapLibre menyerikan array/objek bersarang jadi string JSON; pulihkan.
+// MapLibre menyerikan array bersarang menjadi string JSON.
 function daftarKosong(x) {
   if (Array.isArray(x)) return new Set(x);
   if (typeof x === "string") {
@@ -27,18 +27,14 @@ function daftarKosong(x) {
   return new Set();
 }
 
-// Muatan AI-2 dipakai bersama oleh /api/explain-score dan
-// /api/explain-followup: satu sumber kebenaran, tidak disalin dua kali.
+// Muatan bersama untuk /api/explain-score dan /api/explain-followup.
 function susunMuatanAI(heksagon, bobotKini) {
   const bobot = bobotKini
     ? Object.fromEntries(
         Object.entries(bobotKini).map(([k, v]) => [k, Math.round(v * 100)]),
       )
     : Object.fromEntries(
-        Object.entries(BOBOT_DEFAULT).map(([k, v]) => [
-          k,
-          Math.round(v * 100),
-        ]),
+        Object.entries(BOBOT_DEFAULT).map(([k, v]) => [k, Math.round(v * 100)]),
       );
   const indikator = [];
   for (const kelompok of KELOMPOK_INDIKATOR) {
@@ -170,8 +166,6 @@ function BlokInsight({
       )}
       {narasi && (
         <div className="mt-2 space-y-1.5 text-xs">
-          {/* Kata, bukan simbol: tidak ada legenda untuk panah naik/turun,
-              dan artinya sudah jelas kalau ditulis. */}
           {narasi.kekuatan?.map((k) => (
             <div key={k} className="flex gap-2 text-emerald-300">
               <span className="shrink-0 font-semibold">Unggul</span>
@@ -305,8 +299,7 @@ function BlokDimensi({
   const nilai = subskor?.[kelompok.dimensi];
   const kosongDimensi = kosong.has(kelompok.dimensi) || !Number.isFinite(nilai);
   const w = bobot ? bobot[kelompok.dimensi] : null;
-  // Bobot yang tertera dinormalisasi ulang atas dimensi yang ADA saja,
-  // mengikuti aturan mesinSkor (dimensi kosong dikeluarkan dari skor).
+  // Bobot dinormalisasi ulang atas dimensi yang punya data.
   let wTampil = w;
   if (w !== null && kosong.size > 0) {
     const totalAda = KELOMPOK_INDIKATOR.reduce(
@@ -372,9 +365,6 @@ function BlokDimensi({
             />
           ))}
         </div>
-        {/* Fasilitas adalah satu-satunya dimensi yang bisa dijawab dengan
-            DAFTAR TEMPAT, bukan hanya angka. "Apa saja dan di mana" adalah
-            pertanyaan berikutnya yang pasti muncul. */}
         {kelompok.dimensi === "amenity" && h3Index && (
           <DaftarPoi
             h3Index={h3Index}
@@ -387,7 +377,6 @@ function BlokDimensi({
   );
 }
 
-// Bobot yang dipakai, satu baris per dimensi.
 function BlokBobot({ judul, daftar }) {
   return (
     <div className="blok-bobot">
@@ -433,23 +422,14 @@ export default function PanelKawasan({
   percakapanCache,
   simpanPercakapan,
 }) {
-  // Semua dimensi TERTUTUP saat panel dibuka: tab gabungan ini pertama-tama
-  // adalah daftar subskor, dan indikator penyusunnya muncul hanya bila
-  // dimensinya diklik. Membuka keempatnya sekaligus mengubur subskor di
-  // antara 16 baris indikator.
   const [terbuka, setTerbuka] = useState(() => new Set());
 
   const [activeTab, setActiveTab] = useState("Ringkasan");
-  // Satu toggle untuk SELURUH panel, bukan satu per baris.
   const [angkaMentah, setAngkaMentah] = useState(false);
   useEffect(() => setActiveTab("Ringkasan"), [heksagon?.h3_index]);
   if (!heksagon) return null;
 
   const kosong = daftarKosong(heksagon.dimensi_kosong);
-  // Sebut NAMA dimensinya, bukan hanya jumlahnya: "Satu dimensi tidak punya
-  // data" memaksa pengguna pindah tab hanya untuk tahu dimensi mana. Kalimat
-  // soal pembagian bobot digabung ke sini karena keduanya menjelaskan satu
-  // hal yang sama.
   const namaKosong = DIMENSI_UI.filter(({ kunci }) => kosong.has(kunci)).map(
     ({ label }) => label,
   );
@@ -462,17 +442,7 @@ export default function PanelKawasan({
       ? `${daftarNamaKosong} tidak punya data di kawasan ini, jadi ${namaKosong.length > 1 ? "keduanya dikeluarkan" : "dimensi itu dikeluarkan"} dari perhitungan dan bobotnya dibagi ke dimensi lain.`
       : null;
 
-  // Bobot bawaan ditulis dengan nama dimensi lengkap dan persentase, bukan
-  // singkatan "C 0,40 / A 0,25 / M 0,20 / W 0,15": itu nama variabel internal
-  // berbahasa Inggris yang tidak punya kunci di mana pun di antarmuka.
-  // Angkanya dari metadata bila ada, bukan ditulis tangan.
   const bobotBawaanTampil = bobotBawaan ?? BOBOT_DEFAULT;
-  // Daftar terstruktur, BUKAN satu kalimat panjang bertitik-tengah melayang.
-  // Versi lama berbunyi "pada bobot bawaan Akses transportasi 40%, Biaya 25%
-  //, ...", mengalir tanpa jeda, dan titik pemisahnya menggantung di ujung
-  // baris saat teksnya terpotong.
-  // Bobot yang SEDANG dipakai bila pengguna sudah menggesernya. bobotKini
-  // datang sebagai pecahan ternormalisasi (jumlahnya 1).
   const daftarBobotKini = bobotKini
     ? DIMENSI_UI.map(({ kunci, label }) => ({
         label,
@@ -481,7 +451,7 @@ export default function PanelKawasan({
     : [];
   const daftarBobot = DIMENSI_UI.map(({ kunci, label }) => {
     const v = bobotBawaanTampil[kunci] ?? 0;
-    // bobotBawaan datang sebagai skala 0-100, BOBOT_DEFAULT sebagai pecahan.
+    // bobotBawaan berskala 0-100, BOBOT_DEFAULT berupa pecahan.
     return { label, persen: Math.round(v > 1 ? v : v * 100) };
   });
 
@@ -496,9 +466,6 @@ export default function PanelKawasan({
 
   const pakaiBobotAnda = skorKini !== null && bobotKini !== null;
 
-  // Sumber unik yang benar-benar dipakai di kawasan ini, untuk baris ringkas
-  // di bawah daftar indikator. "model" tidak ikut: penandanya sudah ada di
-  // barisnya sendiri sebagai lencana "Estimasi".
   const daftarSumber = [
     ...new Set(
       KELOMPOK_INDIKATOR.flatMap((kel) => kel.kunci)
@@ -536,8 +503,6 @@ export default function PanelKawasan({
             aria-selected={activeTab === tab}
             onClick={() => {
               setActiveTab(tab);
-              // Membuka Subskor / 16 Indikator = saat pengguna bertanya dari
-              // mana angkanya. Itu pemicu petunjuk Metodologi.
               if (tab !== "Ringkasan") onTabRinci?.();
             }}
           >
@@ -550,11 +515,6 @@ export default function PanelKawasan({
         aria-label={activeTab}
         className="flex-1 overflow-y-auto px-4 pb-4"
       >
-        {/* Nama desa/kelurahan dari basemap, bukan koordinat: lintang-bujur
-            tidak berarti apa-apa bagi pembaca, dan huruf monospace membuatnya
-            makin terbaca sebagai kode. Koordinat turun ke balik toggle angka
-            mentah. Kalau basemap belum memuat nama tempat, koordinat tetap
-            tampil sebagai cadangan, tapi sebagai teks biasa. */}
         <div className="select-text pt-2 text-xs text-slate-400">
           {heksagon.namaTempat ?? formatCoordinates(heksagon.coordinates)}
         </div>
@@ -566,12 +526,11 @@ export default function PanelKawasan({
         {pakaiBobotAnda ? (
           <>
             <div className="text-xs text-slate-400">Skor dengan bobot Anda</div>
-            {/* Angka skor diberi warna dari skala yang sama dengan heksagon:
-                merah rendah, hijau tinggi. Pembaca tidak perlu membandingkan
-                dengan legenda untuk tahu 34 itu buruk. */}
             <div
               className="text-4xl font-bold"
-              style={{ color: warnaTeksSkor(skorKini, ambangSkor) ?? undefined }}
+              style={{
+                color: warnaTeksSkor(skorKini, ambangSkor) ?? undefined,
+              }}
             >
               {formatSkor(skorKini)}
             </div>
@@ -615,11 +574,6 @@ export default function PanelKawasan({
 
         {activeTab !== "Ringkasan" && (
           <div>
-            {/* Subskor dan skor komposit adalah DUA SKALA BERBEDA. Subskor
-                membentang hampir 0-100, sedangkan skor komposit yang diwarnai
-                di peta terkumpul di tengah karena rata-rata geometrik menarik
-                nilai ekstrem ke tengah. Tanpa keterangan ini, subskor 88 di
-                sebelah legenda yang berhenti di 75 terbaca seperti kesalahan. */}
             <p className="mt-2 text-xs leading-snug text-slate-500">
               Klik satu dimensi untuk melihat indikator penyusunnya. Subskor
               dinilai per dimensi, jadi rentangnya lebih lebar daripada rentang
@@ -636,9 +590,7 @@ export default function PanelKawasan({
                 angkaMentah={angkaMentah}
                 h3Index={heksagon.h3_index}
                 kategoriPoi={kategoriPoi}
-                terbuka={
-                  terbuka.has(kelompok.dimensi)
-                }
+                terbuka={terbuka.has(kelompok.dimensi)}
                 onToggle={() => toggle(kelompok.dimensi)}
               />
             ))}
@@ -655,10 +607,6 @@ export default function PanelKawasan({
               />
               Tampilkan angka mentah
             </label>
-            {/* Sumber data diringkas SATU baris di bawah daftar, bukan 16
-                lencana di tiap baris. "Sentinel-2" tidak berarti apa-apa bagi
-                mahasiswa baru dan hanya jadi kebisingan bila diulang. Sumber
-                per indikator muncul bersama angka mentah. */}
             {daftarSumber.length > 0 && (
               <p className="mt-2 text-xs leading-snug text-slate-500">
                 Sumber data kawasan ini: {daftarSumber.join(", ")}.

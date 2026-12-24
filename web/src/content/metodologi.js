@@ -1,18 +1,8 @@
-/**
- * SUMBER TUNGGAL teks panjang halaman Metodologi.
- *
- * Dipisahkan dari komponen karena isinya definisi 16 indikator, kalau
- * ditulis inline, komponennya jadi ribuan baris dan sulit disunting oleh
- * orang yang hanya ingin memperbaiki satu kalimat.
- */
+/** Seluruh teks panjang halaman Metodologi. */
 
 /**
- * Definisi tiap indikator: apa yang diukur, cara hitungnya, cakupan
- * spasialnya, dan arah mana yang lebih baik.
- *
- * `arah` selalu menyebut arti NILAI YANG DISIMPAN, bukan nama indikatornya -
- * penting untuk W5, yang menyimpan `1 - tekanan` sehingga nilai tinggi
- * berarti lalu lintas TENANG, bukan padat.
+ * Definisi tiap indikator. `arah` menyebut arti nilai yang disimpan: W5 menyimpan
+ * `1 - tekanan`, jadi nilai tinggi berarti lalu lintas tenang.
  */
 export const DEFINISI = {
   C1_jarak_halte: {
@@ -26,12 +16,11 @@ export const DEFINISI = {
     ukur: "Berapa banyak koridor Trans Jogja berbeda yang bisa dicapai.",
     rumus: "1 - exp(-jumlah rute / 2)",
     cakupan:
-      "Semua halte yang terjangkau jalan kaki 800 m dari pusat kawasan. Koridor yang sama di dua halte dihitung sekali.",
+      "Semua halte yang terjangkau jalan kaki 400 m dari pusat kawasan. Koridor yang sama di dua halte dihitung sekali.",
     arah: "Makin banyak koridor berbeda, makin tinggi nilainya.",
   },
   C3_keterjangkauan_kampus: {
-    ukur:
-      "Apakah koridor yang lewat kawasan ini benar-benar sampai ke kampus, bukan sekadar apakah ada halte di dekatnya.",
+    ukur: "Apakah koridor yang lewat kawasan ini benar-benar sampai ke kampus, bukan sekadar apakah ada halte di dekatnya.",
     rumus:
       "Pergantian koridor paling sedikit menuju kampus: 0 kali → 1,00 / 1 kali → 0,60 / tidak terjangkau → 0,20. Dipakai nilai kampus terbaik.",
     cakupan:
@@ -49,15 +38,16 @@ export const DEFINISI = {
   A1_harga_kos: {
     ukur: "Harga sewa kos bulanan di sekitar kawasan.",
     rumus: "Harga median, arahnya dibalik sebelum dijadikan peringkat.",
-    cakupan: "Kos hasil survei lapangan.",
+    cakupan:
+      "Terukur di 153 heksagon sekitar kos yang disurvei; 1.981 heksagon lainnya estimasi.",
     arah: "Makin murah, makin tinggi nilainya.",
     catatan:
-      "Indikator ini TIDAK dimodelkan. Validasi silang leave-one-out atas label harga memberi R² negatif untuk Ridge maupun RandomForest, keduanya lebih buruk daripada sekadar menebak rata-rata. Sebabnya struktural: sebagian besar ragam harga terjadi antar-kos di jalan yang sama (ukuran kamar, kamar mandi dalam, usia bangunan), dan tidak satu pun dari itu bersifat spasial.",
+      "Harga sulit ditaksir dari lokasi, jadi nilai estimasinya perlu dibaca sebagai perkiraan kasar. Validasi silang leave-one-out atas label harga memberi R² negatif untuk Ridge maupun RandomForest, keduanya lebih buruk daripada sekadar menebak rata-rata. Sebabnya struktural: sebagian besar ragam harga terjadi antar-kos di jalan yang sama (ukuran kamar, kamar mandi dalam, usia bangunan), dan tidak satu pun dari itu bersifat spasial.",
   },
   A2_harga_makan: {
     ukur: "Harga satu porsi makan di warung sekitar kawasan.",
     rumus: "Harga median, arahnya dibalik sebelum dijadikan peringkat.",
-    cakupan: "Titik ekonomi hasil survei lapangan.",
+    cakupan: "Seluruh heksagon diisi estimasi.",
     arah: "Makin murah, makin tinggi nilainya.",
   },
   M1_kepadatan_makan: {
@@ -73,20 +63,20 @@ export const DEFINISI = {
     ukur: "Seberapa beragam jenis tempat makan, bukan hanya berapa banyak.",
     rumus:
       "Indeks keragaman Shannon atas kategori tempat makan, dinormalisasi dengan dibagi log(jumlah kategori yang hadir) sehingga hasilnya berada di 0 sampai 1.",
-    cakupan: "Radius 800 m, kategori sama dengan kepadatan tempat makan.",
+    cakupan:
+      "Radius 800 m, kategori sama dengan kepadatan tempat makan. Terhitung di 1.594 heksagon; 540 heksagon lainnya estimasi.",
     arah: "Makin merata sebaran antar kategori, makin tinggi nilainya.",
     catatan:
-      "Satu kategori saja bernilai 0, tidak ada keragaman. Tanpa tempat makan sama sekali, hasilnya kosong dan bukan 0: tidak ada yang bisa diukur keragamannya.",
+      "Satu kategori saja bernilai 0, tidak ada keragaman. Heksagon tanpa tempat makan dalam radius itu diisi estimasi.",
   },
   M3_keramaian: {
     ukur: "Seberapa ramai kawasan dilalui orang.",
-    rumus: "Cacah pejalan per 10 menit pada titik pengamatan.",
-    cakupan: "Titik pengamatan survei lapangan.",
+    rumus: "Cacah pejalan per 10 menit.",
+    cakupan: "Seluruh heksagon diisi estimasi.",
     arah: "Makin ramai, makin tinggi nilainya.",
   },
   M4_layanan_harian: {
-    ukur:
-      "Kelengkapan layanan sehari-hari: apotek, minimarket, dan warung kelontong.",
+    ukur: "Kelengkapan layanan sehari-hari: apotek, minimarket, dan warung kelontong.",
     rumus:
       "Jumlah kategori yang HADIR dibagi 3. Bukan cacah toko, dua minimarket tetap dihitung satu kategori.",
     cakupan: "Radius 800 m dari pusat kawasan.",
@@ -120,7 +110,7 @@ export const DEFINISI = {
     ukur: "Keamanan kawasan dari genangan dan banjir.",
     rumus: "1 - indeks bahaya banjir",
     cakupan:
-      "Lapisan wilayah bahaya banjir, berbobot luas bila satu heksagon melintasi beberapa poligon.",
+      "Lapisan wilayah bahaya banjir, berbobot luas bila satu heksagon melintasi beberapa poligon. Terpetakan di 301 heksagon; 1.833 heksagon lainnya estimasi.",
     arah: "Makin aman dari genangan, makin tinggi nilainya.",
   },
   W5_tekanan_lalin: {
@@ -128,8 +118,7 @@ export const DEFINISI = {
     rumus: "1 - tekanan lalu lintas, ditaksir dari kelas jalan.",
     cakupan:
       "Kelas jalan OpenStreetMap di dalam heksagon, dikalibrasi dengan ruas hasil survei lapangan.",
-    arah:
-      "NILAI TINGGI BERARTI LALU LINTAS TENANG, bukan padat, yang disimpan adalah kebalikan tekanan.",
+    arah: "NILAI TINGGI BERARTI LALU LINTAS TENANG, bukan padat, yang disimpan adalah kebalikan tekanan.",
     catatan:
       "Kalibrasinya tegas: seluruh gang yang disurvei tergolong sepi, sementara hampir semua jalan raya tergolong ramai. Kelas jalan memprediksi kepadatan hampir sempurna, dan OpenStreetMap punya kelas jalan untuk seluruh wilayah.",
   },
@@ -139,33 +128,38 @@ export const DEFINISI = {
       "Ditaksir dari kelas jalan dan lebar jalan, lalu dirata-ratakan berbobot PANJANG jalan di dalam heksagon, sehingga kawasan dinilai dari jalur yang benar-benar dilewati pejalan.",
     cakupan: "Seluruh ruas jalan OpenStreetMap di dalam heksagon.",
     arah: "Makin utuh jalur pejalannya, makin tinggi nilainya.",
-    estimasi: true,
   },
 };
 
-/** Ringkasan pembuka, tanpa notasi apa pun. */
 export const RINGKASAN = [
   "Grahantara menilai kawasan tempat tinggal di sabuk kampus Sleman, bukan menilai bangunan kos satu per satu.",
   "Wilayah studi dibagi menjadi heksagon seluas sekitar 0,1 km², lalu tiap heksagon dinilai pada empat hal: akses transportasi, biaya, fasilitas, dan kenyamanan berjalan kaki.",
-  "Penilaiannya memakai 16 indikator dari OpenStreetMap, lapisan data MAPID, citra satelit Sentinel-2, dan survei lapangan tim.",
+  "Penilaiannya memakai 16 indikator dari OpenStreetMap, lapisan data MAPID, citra satelit Sentinel-2, dan survei lapangan tim. Sebagian nilainya adalah estimasi.",
   "Tiap indikator diubah menjadi peringkat terhadap seluruh wilayah studi, digabung menjadi nilai per dimensi, lalu keempat dimensi digabung menjadi satu skor dengan bobot yang bisa diubah pengguna.",
   "Skor tinggi berarti kawasan itu lebih sesuai dibandingkan kawasan lain di Sleman. Itu peringkat, bukan nilai mutlak, dan bukan jaminan bahwa setiap kos di dalamnya cocok.",
 ];
 
-/** Penjelasan model untuk indikator yang bersumber estimasi. */
 export const PENJELASAN_MODEL = [
   "Ketersediaan jalur pejalan kaki tidak ada sebagai data siap pakai untuk seluruh wilayah: memetakannya berarti menyurvei tiap ruas jalan. Survei tim mencakup 83 ruas, kurang dari satu persen wilayah studi.",
   "Karena itu nilainya ditaksir dari dua hal yang dipunyai OpenStreetMap di seluruh wilayah, kelas jalan, dan lebar jalan bila tercatat, dengan model yang dilatih pada ruas hasil survei.",
   "Keputusan memodelkan diuji, bukan diasumsikan. Dengan validasi silang leave-one-out atas ruas survei: menebak rata-rata memberi R² 0,000; kelas jalan saja R² +0,262; kelas jalan ditambah lebar R² +0,394 dengan galat rata-rata 0,197. Model dipakai karena menjelaskan sekitar 39% ragam, jauh lebih baik daripada menebak.",
   "Yang membuatnya bekerja adalah keteraturan tata kota yang nyata: jalan arteri diberi trotoar, gang tidak. Pada ruas survei, rata-rata keutuhan jalur di jalan raya 0,449 sementara di gang 0,044.",
   "Kepadatan kendaraan sengaja TIDAK dipakai sebagai fitur meski menambah sedikit ketepatan, karena angkanya berasal dari survei yang sama dan indikator ketenangan lalu lintas sudah memakai kelas jalan yang sama. Memasukkannya berarti menghitung satu fitur dua kali.",
-  "Indikator ini selalu diberi penanda 'estimasi' di antarmuka. Harga kos, yang diuji dengan cara yang sama, justru TIDAK dimodelkan karena hasilnya lebih buruk daripada menebak rata-rata.",
+  "Indikator ini selalu diberi penanda 'estimasi' di antarmuka. Model serupa untuk harga kos memberi hasil lebih buruk daripada menebak rata-rata.",
 ];
 
-/** Label Indonesia untuk nilai enum presisi koordinat kos. */
+export const CAKUPAN_ESTIMASI = [
+  "Harga makan dan keramaian kawasan: seluruhnya estimasi.",
+  "Harga sewa kos: 153 heksagon terukur, 1.981 estimasi.",
+  "Keragaman kuliner: 1.594 heksagon terhitung, 540 estimasi.",
+  "Keamanan dari genangan: 301 heksagon terpetakan, 1.833 estimasi.",
+  "Jalur pejalan kaki: seluruhnya hasil model yang dilatih pada ruas survei.",
+];
+
 export const LABEL_PRESISI = {
   ruas_terkait: "Diambil dari ruas jalan terkait, bukan titik bangunannya",
   pusat_kawasan: "Memakai titik pusat kawasan",
   manual: "Diisi manual oleh tim",
-  nama_kos: "Dipulihkan dari nama kos di catatan survei, bukan direkam saat survei",
+  nama_kos:
+    "Dipulihkan dari nama kos di catatan survei, bukan direkam saat survei",
 };

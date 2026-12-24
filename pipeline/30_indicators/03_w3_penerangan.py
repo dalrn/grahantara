@@ -3,27 +3,13 @@
 
     python pipeline/30_indicators/03_w3_penerangan.py [--force]
 
-    W3 = log(1 + radiance), then percentile   (docs/DATA_DICTIONARY.md)
+    W3 = log(1 + radiance), weighted by area
 
-Uses MAPID's NIGHTTIME LIGHT 2023 instead of pulling VIIRS through Google Earth
-Engine. Same underlying sensor, already clipped to Sleman and classified, and it
-keeps the indicator on official competition data -- one less external
-dependency, and one less thing that can silently change between runs.
-
-The layer is classified rather than continuous: five DN classes, each carrying
-an intensity RANGE in nW/sr/cm2. Radiance is estimated as the midpoint of each
-range. The top class is open-ended (>=20), so it gets a representative value
-rather than a midpoint; because everything is finally converted to a percentile
-rank, only the ORDER of these values matters, not their exact magnitude.
-
-Area-weighted where a hexagon straddles several classes.
-
-Lighting is a proxy for perceived safety walking to a halte after dark. It is
-NOT a measure of street lamps -- a brightly lit shopping street and a floodlit
-car park read the same to a satellite. Stated on the methodology page.
+A proxy for perceived safety after dark, not a measure of street lamps.
 
 Output: data/interim/w3.parquet
 """
+
 import sys
 from pathlib import Path
 
@@ -39,15 +25,14 @@ from pipeline.common.paths import hex_index, masukan
 
 LAYER = masukan("nighttime_light_2023.geojson")
 
-# DN class -> estimated radiance (nW/sr/cm2), the midpoint of each stated range.
-# DN=5 is open-ended (>=20); 30 is a representative value. Only the ordering
-# survives into the score, since everything becomes a percentile rank.
+# DN class -> midpoint of its radiance range (nW/sr/cm2). Class 5 is
+# open-ended. Only the order matters after percentile ranking.
 RADIANS = {
-    1: 1.5,    # TIDAK ADA CAHAYA      0 - 3
-    2: 4.0,    # CAHAYA SANGAT RENDAH  3 - 5
-    3: 7.5,    # CAHAYA RENDAH         5 - 10
-    4: 15.0,   # CAHAYA SEDANG         10 - 20
-    5: 30.0,   # CAHAYA TINGGI         >= 20
+    1: 1.5,
+    2: 4.0,
+    3: 7.5,
+    4: 15.0,
+    5: 30.0,
 }
 
 
@@ -75,13 +60,12 @@ def main(force: bool = False) -> int:
     potong["luas"] = potong.geometry.area
     potong["tertimbang"] = potong["radians"] * potong["luas"]
     agg = potong.groupby("h3_index").agg(
-        bobot=("tertimbang", "sum"), luas=("luas", "sum"))
+        bobot=("tertimbang", "sum"), luas=("luas", "sum")
+    )
     agg["radians"] = agg.bobot / agg.luas
 
     df = pd.DataFrame({"h3_index": cells})
     df["w3_radians"] = df.h3_index.map(agg["radians"])
-    # log(1+x) compresses the bright tail so one floodlit junction does not
-    # dominate; the percentile rank afterwards makes the units irrelevant.
     df["W3_nilai"] = np.log1p(df["w3_radians"])
 
     df.to_parquet(out_path)
@@ -91,7 +75,10 @@ def main(force: bool = False) -> int:
     print(f"  tidak terpetakan -> tidak_tersedia: {int((~ada).sum())}")
     if ada.any():
         s = df.loc[ada, "w3_radians"]
-        print(f"  radians: min {s.min():.1f}, median {s.median():.1f}, maks {s.max():.1f}")
+        print(
+            f"  radians: min {s.min():.1f}, median {s.median():.1f}, "
+            f"maks {s.max():.1f}"
+        )
     print(f"  -> {out_path.name}")
     return 0
 

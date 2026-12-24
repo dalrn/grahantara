@@ -1,12 +1,14 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 
-// Run the existing serverless handlers locally, with the same fallback behaviour.
-// This plugin is development-only; no server module or private key enters the client bundle.
+// Menjalankan handler di api/ secara lokal; hanya aktif saat pengembangan.
 function localApi() {
   const endpoints = new Set([
     "parse-preference",
     "explain-score",
+    "explain-followup",
+    "tanya-metode",
+    "health",
     "compare",
     "route",
   ]);

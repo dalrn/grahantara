@@ -61,34 +61,18 @@ input[type="checkbox"] {
   background: #526d63;
   border-radius: 10px;
 }
-/* --- Halaman beranda -------------------------------------------------------
-   Palet diambil dari skala warna skor peta (config.js scoreColors), bukan
-   dipilih terpisah. Aksen teal #226c6a adalah versi gelap dari #319b98, kelas
-   tengah skala itu, sehingga warna di halaman ini punya rujukan yang sama
-   dengan warna di peta. Tidak ada gradien, glassmorphism, atau bayangan tebal. */
+/* Halaman beranda */
 .home-page {
   color-scheme: light;
-  /* Semua warna di bawah diturunkan dari skala warna peta (design.js
-     scoreColors). Lihat komentar di berkas itu untuk faktor turunannya.
-     Jangan menambah warna yang tidak bisa ditelusuri ke skala tersebut.
-
-     Tiga kelompok yang SENGAJA di luar aturan itu:
-     1. Netral (--latar, --garis, --garis-tipis, --kartu): abu-abu kehijauan
-        nyaris tanpa saturasi. Diturunkan dari toska hasilnya beda < 2 digit
-        heksa, jadi tidak ada gunanya diubah.
-     2. Warna semantik: merah peringatan data palsu (#9f1239) dan kuning
-        penanda "belum terbaca" (#fdf6e3/#d9c48a/#6b5307). Keduanya harus
-        terbaca sebagai peringatan, dan skala peta tidak punya merah.
-     3. Latar peta hero (#16201f): mengikuti basemap gelap MAPID, bukan
-        palet halaman. */
-  --tinta: #1d2a21; /* <- #46a35a hijau, sangat gelap */
-  --tinta-2: #405946; /* <- #46a35a hijau, L 0,30 S 0,16 */
-  --aksen: #285d33; /* <- #46a35a hijau, kelas tertinggi skala */
+  /* Diturunkan dari scoreColors di design.js. */
+  --tinta: #1d2a21;
+  --tinta-2: #405946;
+  --aksen: #285d33;
   --aksen-pekat: #20492a;
-  --angka-kawasan: #e0685e; /* <- #c2352c merah, versi terang */
-  --angka-kampus: #f0d45e; /* <- #f0d45e kuning, apa adanya */
-  --angka-indikator: #7fc98a; /* <- #46a35a hijau, versi terang */
-  --aksen-kuning: #f0d45e; /* <- #f0d45e, HANYA aksen non-teks */
+  --angka-kawasan: #e0685e;
+  --angka-kampus: #f0d45e;
+  --angka-indikator: #7fc98a;
+  --aksen-kuning: #f0d45e;
   --garis: #c8d5d2;
   --garis-tipis: #dde6e4;
   --latar: #eef2f1;
@@ -96,19 +80,11 @@ input[type="checkbox"] {
   color: var(--tinta);
   background: var(--latar);
 }
-/* .home-page adalah wadah yang menggulir, jadi inset: 0 pada anaknya mengacu
-   ke kotak yang TERLIHAT, bukan ke seluruh isi yang bisa digulir. Bungkus
-   ini yang jadi jangkarnya: tingginya mengikuti isi, sehingga lapisan
-   tekstur bisa setinggi dokumen dan ikut menggulir bersama konten. */
 .home-isi {
   position: relative;
   min-height: 100%;
-  /* Lapisan tekstur sengaja dibiarkan meluber ke samping (rasio aspeknya
-     dijaga, bukan diregangkan). Potong di sini supaya luapannya tidak
-     memunculkan scroll horizontal. */
   overflow-x: hidden;
 }
-/* Semua isi berdiri di atas lapisan tekstur. */
 .home-nav,
 .home-layout,
 .home-bawah,
@@ -125,8 +101,6 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   gap: 32px;
-  /* Sedikit lebih abu daripada latar halaman, supaya pita atas dan bawah
-     terbaca sebagai bingkai, bukan bagian dari kanvas. */
   background: #e4e8e7;
   border-bottom: 1px solid var(--garis);
 }
@@ -183,8 +157,7 @@ input[type="checkbox"] {
   font-weight: 600;
 }
 
-/* Hero dua kolom: kiri judul + paragraf + peta, kanan kartu form yang
-   berdiri sendiri (tidak melayang di atas peta). */
+/* Hero */
 .home-layout {
   max-width: 1240px;
   margin: auto;
@@ -197,24 +170,7 @@ input[type="checkbox"] {
 .home-intro {
   min-width: 0;
 }
-/* Judul dan paragraf pembuka berdiri di atas lapisan semi-solid: tanpa itu
-   teks aksen turun ke 4,25:1 saat kebetulan jatuh di atas garis jalan utama
-   yang tebal. Alasnya melebar sedikit ke luar teks dan memudar ke bawah. */
-/* Alas mengikuti BENTUK tulisan, bukan satu persegi panjang atas seluruh
-   blok. Sebelumnya memakai ::before absolut, sehingga baris kedua yang lebih
-   pendek menyisakan balok abu yang menonjol tanpa alasan.
-
-   box-decoration-break: clone membuat latar dan padding diulang per baris
-   terpotong, jadi tepinya naik-turun mengikuti panjang tiap baris.
-   display: inline penting: dengan block, latarnya kembali jadi satu kotak. */
-/* Alas mengikuti BENTUK tulisan, bukan satu persegi panjang atas seluruh
-   blok. Sebelumnya memakai ::before absolut, sehingga baris kedua yang lebih
-   pendek menyisakan balok abu yang menonjol tanpa alasan.
-
-   Diterapkan pada <span> di dalam h1/p (bukan pada h1/p itu sendiri) supaya
-   elemennya tetap block dan jarak antar-paragraf tidak berubah.
-   box-decoration-break: clone mengulang latar dan padding di tiap baris
-   terpotong, jadi tepinya naik-turun mengikuti panjang masing-masing. */
+/* Latar mengikuti panjang tiap baris teks. */
 .alas-teks {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -225,8 +181,6 @@ input[type="checkbox"] {
 }
 .home-intro h1 {
   font-size: clamp(32px, 3.6vw, 48px);
-  /* Sedikit lebih longgar daripada 1,14: alas per baris butuh ruang supaya
-     tidak saling menempel dan bentuk tangganya terbaca. */
   line-height: 1.3;
   font-weight: 600;
   letter-spacing: -1.6px;
@@ -241,15 +195,10 @@ input[type="checkbox"] {
   margin-top: 16px;
 }
 
-/* Peta hero: instance MapLibre dengan heksagon asli. Border dan radius kecil
-   supaya terbaca sebagai elemen halaman, bukan peta yang gagal dimuat. */
 .hero-peta {
   position: relative;
   margin-top: 24px;
-  /* Basemap gelap adalah keputusan tim (config.js): basemap terang membuat
-     kelas skor tertinggi nyaris menyatu dengan latar. Bingkai gelap tipis
-     membuat peta terbaca sebagai panel yang disengaja. */
-  border: 1px solid #2b442f; /* <- #46a35a hijau, gelap */
+  border: 1px solid #2b442f;
   border-radius: 10px;
   overflow: hidden;
   background: #16201f;
@@ -260,9 +209,6 @@ input[type="checkbox"] {
   width: 100%;
   cursor: pointer;
 }
-/* Placeholder memakai warna dan bingkai yang SAMA dengan peta jadinya.
-   Sebelumnya abu terang #dfe7e5 di atas peta gelap #16201f, sehingga saat
-   dimuat terlihat berkedip terang lalu gelap. */
 .hero-peta-cadangan {
   border: 1px solid #2b4443;
   border-radius: 10px;
@@ -276,7 +222,6 @@ input[type="checkbox"] {
   background: #16201f;
   pointer-events: none;
 }
-/* Kanvas peta memudar masuk begitu lapisan siap, bukan muncul mendadak. */
 .hero-peta-kanvas {
   opacity: 0;
   transition: opacity 260ms ease;
@@ -295,15 +240,11 @@ input[type="checkbox"] {
   color: var(--tinta-2);
   background: #dfe7e5;
 }
-/* Chip skor hanya muncul pada perangkat berkursor: di layar sentuh tidak ada
-   hover, jadi menampilkannya akan menjanjikan interaksi yang tidak ada. */
 @media (hover: none) {
   .hero-peta-skor {
     display: none;
   }
 }
-/* Chip skor berkumpul dengan legenda di bawah, sesama pembacaan peta, dan
-   menjauh dari tombol "Buka peta lengkap" di kanan atas. */
 .hero-peta-skor {
   position: absolute;
   bottom: 52px;
@@ -374,9 +315,7 @@ input[type="checkbox"] {
   color: var(--tinta-2);
 }
 
-/* Kartu formulir. Pada layar lebar ia melayang di atas peta, menempel ke
-   sisi kanan yang kosong. Kartu putih di atas basemap gelap sudah cukup
-   kontras; tidak perlu bayangan tebal atau efek kaca. */
+/* Kartu formulir */
 .preference-card {
   border: 1px solid var(--garis);
   border-radius: 12px;
@@ -385,9 +324,6 @@ input[type="checkbox"] {
 }
 
 .preference-card h2 {
-  /* Cukup kecil supaya "Kawasan seperti apa yang kamu cari?" muat satu baris
-     di lebar kartu 424 px. Pada 22 px ia pecah jadi dua baris dan kartunya
-     terbaca seperti dua judul terpisah. */
   font-size: 19px;
   font-weight: 600;
   line-height: 1.3;
@@ -478,7 +414,7 @@ input[type="checkbox"] {
   min-height: 74px;
 }
 .preference-card textarea::placeholder {
-  color: #4f7256; /* <- #46a35a hijau, L 0,38 */
+  color: #4f7256;
 }
 .kotak-centang {
   display: flex;
@@ -500,7 +436,7 @@ input[type="checkbox"] {
   height: 22px;
 }
 
-/* Tombol: primer jelas lebih berat daripada sekunder. */
+/* Tombol */
 .tombol-primer {
   display: block;
   width: 100%;
@@ -535,7 +471,7 @@ input[type="checkbox"] {
 .tombol-sekunder:hover {
   color: var(--aksen-pekat);
 }
-/* --- Tahap 1: menulis ---------------------------------------------------- */
+/* Tahap 1: menulis */
 .label-tersembunyi {
   position: absolute;
   width: 1px;
@@ -590,9 +526,7 @@ input[type="checkbox"] {
   color: var(--aksen);
 }
 
-/* --- Tahap 2: konfirmasi ------------------------------------------------- */
-/* Penanda halus untuk kontrol yang tidak berhasil diisi dari narasi. Bukan
-   error: pengguna hanya perlu tahu mana yang masih harus dilengkapi. */
+/* Tahap 2: konfirmasi */
 .tanda-belum {
   display: inline-block;
   margin-left: 6px;
@@ -609,17 +543,12 @@ input[type="checkbox"] {
   margin: 0;
   padding: 9px 11px;
   border-left: 2px solid var(--garis);
-  background: #f5f7f5; /* <- #46a35a hijau, L 0,965 */
+  background: #f5f7f5;
   color: var(--tinta-2);
   font-size: 13px;
   line-height: 1.55;
 }
 
-/* "Pilih dua": state terpilih ditandai kotak centang SVG, border tebal, dan
-   latar terisi sekaligus, tidak bergantung pada warna saja. */
-/* <legend> tidak ikut grid gap fieldset seperti anak biasa, jadi jaraknya ke
-   daftar opsi diberikan eksplisit di sini. Tanpa ini pertanyaan menempel ke
-   kotak pilihan pertama. */
 .bidang-prioritas > legend {
   margin-bottom: 12px;
 }
@@ -658,22 +587,16 @@ input[type="checkbox"] {
   border-color: var(--aksen);
   border-width: 2px;
   padding: 9px 11px;
-  background: #e9f2ea; /* <- #46a35a hijau, L 0,93 */
+  background: #e9f2ea;
   font-weight: 600;
 }
 .pilih-opsi.is-aktif .pilih-kotak {
   background: var(--aksen);
   border-color: var(--aksen);
 }
-/* Kuota penuh: opsi sisanya benar-benar disabled. Batas dua pilihan
-   dikomunikasikan lewat kontrolnya, bukan lewat kalimat bantuan. Untuk
-   mengganti pilihan, batalkan dulu salah satu yang terpilih.
-
-   Tidak memakai opacity pada seluruh tombol: pada 0,55 teksnya turun ke
-   3,39:1 terhadap latar putih, di bawah ambang WCAG AA. Yang diredupkan
-   hanya latar dan kotak centangnya; teks tetap memakai warna penuh. */
+/* Teks tidak diredupkan agar kontrasnya tetap lolos WCAG AA. */
 .pilih-opsi:disabled {
-  background: #f5f7f7; /* <- #319b98 toska, L 0,965 */
+  background: #f5f7f7;
   border-color: var(--garis-tipis);
   cursor: not-allowed;
 }
@@ -701,7 +624,7 @@ input[type="checkbox"] {
   margin-top: 2px;
 }
 
-/* --- Pita "pilihanmu mendarat" di /peta ---------------------------------- */
+/* Pita prioritas di peta */
 .pita-prioritas {
   position: absolute;
   top: 52px;
@@ -714,16 +637,16 @@ input[type="checkbox"] {
   max-width: min(560px, calc(100% - 24px));
   padding: 9px 14px;
   border-radius: 8px;
-  border: 1px solid #3a5940; /* <- #46a35a hijau */
-  background: #1c3221; /* <- #46a35a hijau, L 0,38 */
-  color: #93b99a; /* <- #46a35a hijau */
+  border: 1px solid #3a5940;
+  background: #1c3221;
+  color: #93b99a;
   font-size: 13px;
   line-height: 1.45;
   box-shadow: 0 6px 20px #0004;
 }
 .pita-prioritas button {
   flex-shrink: 0;
-  color: #72b681; /* <- #46a35a hijau */
+  color: #72b681;
   font-size: 12px;
   font-weight: 600;
   text-decoration: underline;
@@ -742,15 +665,11 @@ input[type="checkbox"] {
   }
 }
 
-/* Wadah bagian bawah: tekstur jaringan jalan Sleman duduk di belakangnya. */
 .home-bawah {
   position: relative;
 }
 
-/* --- Tekstur jaringan jalan ------------------------------------------------
-   SATU lapisan untuk seluruh halaman, di level root beranda. Absolute (bukan
-   fixed) supaya ikut menggulir bersama konten, dan tingginya mengikuti tinggi
-   dokumen lewat inset: 0 pada .home-page yang position: relative. */
+/* Tekstur jaringan jalan */
 .tekstur-jalan {
   position: absolute;
   inset: 0;
@@ -758,27 +677,12 @@ input[type="checkbox"] {
   pointer-events: none;
   z-index: 0;
 }
-/* Tiap salinan menjaga rasio aspek lewat padding-top; SVG mengisi penuh.
-   Diposisikan di tengah dan dibiarkan meluber ke samping, diregangkan akan
-   mendistorsi bentuk jaringan jalannya. */
-/* Rasio aspek dijaga lewat padding-top; tidak boleh memakai min-width karena
-   itu memaksa lebar dokumen dan memunculkan scroll horizontal di ponsel.
-   Untuk menjaga jaringan jalan tetap terbaca di layar sempit, salinannya
-   diperlebar lewat transform: scale, yang tidak menambah lebar tata letak. */
-/* Rasio aspek dijaga lewat padding-top; tidak memakai min-width karena itu
-   memaksa lebar dokumen dan memunculkan scroll horizontal di ponsel.
-   Diperbesar lewat transform: scale, tidak menambah lebar tata letak, dan
-   luapannya dipotong .home-isi. Tanpa ini, pada layar lebar wilayah studi
-   yang sempit menyisakan tepi kiri dan kanan yang kosong. */
+/* Rasio dijaga lewat padding-top; min-width akan memunculkan scroll horizontal di ponsel. */
 .tekstur-salinan {
   position: relative;
   width: 100%;
   margin: 0 auto;
   height: 0;
-  /* Digeser sedikit ke kiri: pita paling kiri viewBox (Godean/Moyudan yang
-     rural) hanya punya ~40% kepadatan jalan dibanding sisanya, dan kalau
-     dibiarkan di tengah ia jatuh tepat di belakang judul sehingga sisi kiri
-     halaman terlihat kosong. */
   transform: scale(1.45) translateX(-4%);
   transform-origin: center top;
 }
@@ -793,9 +697,6 @@ input[type="checkbox"] {
   width: 100%;
   height: 100%;
 }
-/* Ketebalan dan warna per kelas jalan. Jalan utama paling tebal dan pekat,
-   jalan kecil paling tipis. Dua warna dari skala peta: toska untuk jalan
-   kecil, ungu untuk jalan utama. */
 .tekstur-jalan .jalan-kecil {
   stroke: #46a35a;
   stroke-width: 0.8;
@@ -811,14 +712,8 @@ input[type="checkbox"] {
   stroke-width: 2.6;
   opacity: 1;
 }
-/* Opasitas keseluruhan lapisan. Jauh lebih tegas daripada 5% sebelumnya,
-   tapi tetap di bawah ambang yang membuat teks sulit dibaca, semua blok
-   teks di halaman ini punya latar sendiri (lihat .home-penjelasan dsb). */
 .tekstur-jalan {
   opacity: 0.16;
-  /* Hanya meredup tipis di ujung atas dan bawah. Sebelumnya pita atas
-     diredam sampai 37%, membuat sisi kiri hero terlihat kosong sama
-     sekali. */
   mask-image: linear-gradient(
     to bottom,
     #000a 0,
@@ -828,11 +723,7 @@ input[type="checkbox"] {
   );
 }
 
-/* Animasi "jalan tergambar": garis ditarik dari pusat Sleman ke luar saat
-   halaman pertama dimuat, lalu diam permanen. pathLength="1" di SVG membuat
-   dasharray bisa memakai angka 0..1 tanpa mengukur panjang nyata.
-   Tiap kelas berangkat sedikit berbeda supaya terasa menyebar, bukan satu
-   blok. Total ~2,1 detik. */
+/* Garis tergambar dari pusat ke luar; bergantung pada pathLength="1" di SVG. */
 @keyframes tarik-jalan {
   from {
     stroke-dashoffset: 1;
@@ -855,21 +746,12 @@ input[type="checkbox"] {
 .tekstur-jalan .jalan-kecil {
   animation-delay: 0.36s;
 }
-/* Isi bagian bawah berdiri di atas tekstur. */
 .home-bawah > .home-penjelasan,
 .home-bawah > .home-data {
   position: relative;
   z-index: 1;
 }
 
-/* Bagian 3: dua kolom selebar konten. Kiri "Empat hal yang dinilai", kanan
-   "Dasar penilaiannya". Rata atas, tinggi sengaja dibiarkan berbeda. */
-/* Blok teks panjang berdiri di atas lapisan solid sendiri: pada opasitas
-   tekstur 16% teks tanpa alas jadi sulit dibaca. Alasnya dilebarkan sedikit
-   ke luar padding supaya tepinya tidak terlihat mepet. */
-/* Satu kolom selebar konten. Dulu dua kolom (kiri "Empat hal", kanan "Dasar
-   penilaiannya"), tapi bagian kanan sudah pindah ke pita gelap; menyisakan
-   grid dua kolom membuat isinya terjepit di separuh halaman. */
 .home-penjelasan {
   position: relative;
   max-width: 1240px;
@@ -879,8 +761,7 @@ input[type="checkbox"] {
   background: color-mix(in srgb, var(--latar) 88%, transparent);
   border-radius: 12px;
 }
-/* Bagian kepercayaan: pita gelap selebar layar (full-bleed), memakai warna
-   gelap yang sama dengan basemap peta. */
+/* Pita data */
 .home-data {
   position: relative;
   z-index: 1;
@@ -926,7 +807,6 @@ input[type="checkbox"] {
 .home-data .data-versi button {
   color: #7fc98a;
 }
-/* Tekstur di dalam pita gelap: garis terang, opasitas lebih tinggi. */
 .home-data .tekstur-jalan {
   opacity: 0.25;
 }
@@ -952,8 +832,6 @@ input[type="checkbox"] {
   line-height: 1.65;
   color: var(--tinta-2);
 }
-/* Kolom kanan lebih sempit daripada sebelumnya: angka disusun menurun,
-   satu baris per angka, bukan berjajar tiga. */
 .data-grid {
   display: grid;
   gap: 18px;
@@ -965,17 +843,12 @@ input[type="checkbox"] {
   align-items: baseline;
 }
 .data-grid strong {
-  /* Jauh lebih besar daripada versi terang: di pita gelap angka inilah
-     jangkar visualnya. */
   font-size: clamp(40px, 4.4vw, 62px);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -2px;
   font-variant-numeric: tabular-nums;
 }
-/* Di latar gelap, warna yang dipakai adalah ujung TERANG skala peta apa
-   adanya (bukan turunan gelapnya): toska #319b98, hijau #94ca91, kuning
-   #edd58b. Ketiganya >= 4,98:1 terhadap #16201f. */
 .data-grid > div:nth-child(1) strong {
   color: #e0685e;
 }
@@ -1016,7 +889,7 @@ input[type="checkbox"] {
   font-size: 13px;
 }
 
-/* Empat dimensi + sebaran subskor asli */
+/* Empat dimensi dan sebaran subskor */
 .dimensi-bagian {
   min-width: 0;
 }
@@ -1030,9 +903,6 @@ input[type="checkbox"] {
 .dimensi-cadangan {
   min-height: 300px;
 }
-/* Empat dimensi berjajar dalam SATU baris. Kalimat penjelas di bawahnya
-   adalah elemen terpisah (.dimensi-catatan), jadi otomatis melintasi
-   keempat kolom sebagai baris baru. */
 .home-dimensi {
   margin: 16px 0 0;
   display: grid;
@@ -1064,7 +934,6 @@ input[type="checkbox"] {
   gap: 4px;
   justify-items: start;
 }
-/* Histogram menyesuaikan lebar kolom yang kini jauh lebih sempit. */
 .dimensi-sebaran svg {
   width: 100%;
   height: auto;
@@ -1073,8 +942,6 @@ input[type="checkbox"] {
 .dimensi-sebaran svg rect {
   fill: #7aa86a;
 }
-/* Histogram interaktif: batang yang ditunjuk naik sedikit dan berubah warna,
-   rentangnya muncul sebagai tooltip kecil. */
 .sebaran-bingkai {
   position: relative;
   display: inline-block;
@@ -1089,8 +956,6 @@ input[type="checkbox"] {
 .dimensi-sebaran .batang.is-sorot {
   fill: var(--aksen);
 }
-/* Tooltip di BAWAH histogram: di atasnya ada kalimat penjelas dimensi, dan
-   pada tata letak 2 x 2 jaraknya terlalu rapat sehingga saling menimpa. */
 .sebaran-tip {
   position: absolute;
   top: calc(100% + 6px);
@@ -1110,8 +975,6 @@ input[type="checkbox"] {
   font-size: 11.5px;
   color: var(--tinta-2);
 }
-/* Baris tersendiri di bawah keempat kolom; sengaja tanpa max-width supaya
-   benar-benar melintasi semuanya. */
 .dimensi-catatan {
   margin-top: 18px;
   padding-top: 16px;
@@ -1121,9 +984,7 @@ input[type="checkbox"] {
   color: var(--tinta-2);
 }
 
-/* Pita abu footer selebar layar penuh; isinya tetap terpusat lewat padding
-   simetris seperti .home-nav, bukan max-width (yang membuat warnanya ikut
-   terpotong di 1240 px). */
+/* Footer */
 .home-footer {
   position: relative;
   background: #e4e8e7;
@@ -1166,7 +1027,6 @@ input[type="checkbox"] {
   text-align: right;
 }
 
-/* Utilitas Tailwind gelap yang masih dipakai editor profil di dalam kartu. */
 .home-page .text-slate-100,
 .home-page .text-slate-200,
 .home-page .text-slate-300,
@@ -1187,8 +1047,6 @@ input[type="checkbox"] {
 }
 
 @media (max-width: 1100px) {
-  /* Hero turun jadi satu kolom: judul, paragraf, dan peta di atas, kartu
-     form di bawahnya. */
   .home-layout {
     grid-template-columns: 1fr;
     padding: 32px 24px 28px;
@@ -1198,8 +1056,6 @@ input[type="checkbox"] {
   .hero-peta-cadangan {
     height: 420px;
   }
-  /* Dua kolom penjelasan menumpuk: "Empat hal yang dinilai" di atas,
-     "Dasar penilaiannya" di bawah. Pemisah jadi horizontal. */
 
   .data-grid,
   .data-catatan {
@@ -1256,16 +1112,12 @@ input[type="checkbox"] {
     font-size: 12px;
     padding: 7px 10px;
   }
-  /* Layar sempit: chip skor dan legenda tidak muat berdampingan dengan
-     tombol. Hover pun tidak ada di layar sentuh, jadi chip disembunyikan
-     dan legenda pindah ke bawah peta. */
   .hero-peta-skor {
     display: none;
   }
   .hero-legenda {
     left: 12px;
     right: 12px;
-    /* Di atas bar atribusi MapLibre, bukan di belakangnya. */
     bottom: 30px;
     justify-content: center;
   }
@@ -1273,10 +1125,6 @@ input[type="checkbox"] {
     padding: 18px;
   }
   .preference-card h2 {
-    /* SENGAJA lebih besar daripada versi lebar, dan memang dibiarkan dua
-       baris. Kartu di ponsel hanya ~324 px; memaksa judulnya satu baris
-       menuntut sekitar 13 px, terlalu kecil untuk judul. Dua baris di layar
-       sempit itu wajar, judul kekecilan tidak. */
     font-size: 20px;
   }
   .home-dimensi {
@@ -1298,10 +1146,7 @@ input[type="checkbox"] {
     text-align: left;
   }
 }
-/* Potongan garis di tiap baris langkah rute. Gayanya menyalin garis di peta:
-   isian dari --warna-rute, di atas alas gelap yang sama dengan casing peta.
-   Moda jalan kaki memakai gradien berulang sebagai garis putus-putus, jadi
-   pembedanya tidak bergantung pada warna dan tetap terbaca di grayscale. */
+/* Langkah rute */
 .contoh-garis {
   flex-shrink: 0;
   width: 18px;
@@ -1334,8 +1179,6 @@ input[type="checkbox"] {
   line-height: 1.45;
   color: #94a3b8;
 }
-/* Baris langkah yang disentuh: latar tipis, sejalan dengan ruas garis di
-   peta yang ikut menebal. */
 .langkah-rute {
   border-radius: 6px;
   padding: 3px 4px;
@@ -1351,10 +1194,7 @@ input[type="checkbox"] {
   box-shadow: 0 0 0 2px var(--accent);
 }
 
-/* --- Pengenalan progresif -------------------------------------------------
-   Kartu kecil yang menempel pada elemen yang dimaksud. BUKAN modal, BUKAN
-   overlay: peta tetap bisa dipakai selagi kartu tampil. Tidak ada animasi
-   berdenyut, kartunya muncul sekali lalu diam. */
+/* Kartu petunjuk */
 .kartu-petunjuk {
   position: absolute;
   z-index: 40;
@@ -1401,9 +1241,6 @@ input[type="checkbox"] {
   gap: 8px;
   margin-top: 10px;
 }
-/* Dua jalan keluar yang SENGAJA dibedakan tampilannya: yang menonjol hanya
-   menutup kartu ini, yang samar mematikan seluruh rangkaian. Pengguna tidak
-   boleh mengira tombol tutup biasa akan mematikan semuanya. */
 .petunjuk-tombol-utama {
   border-radius: 8px;
   background: #46a35a;
@@ -1423,10 +1260,7 @@ input[type="checkbox"] {
 .petunjuk-tombol-lewati:hover {
   color: #cfe6d6;
 }
-/* Kartu petunjuk TIDAK BOLEH memblokir peta di bawahnya. Kartunya melayang
-   di atas kanvas, jadi tanpa ini ia menangkap klik yang dimaksudkan untuk
-   kontrol peta, terpantau memblokir tombol "Jatuhkan pin". Hanya isi
-   kartunya yang menerima pointer; area di luar teks dan tombol tembus. */
+/* Kartu tidak boleh menangkap klik untuk peta di bawahnya. */
 .kartu-petunjuk {
   pointer-events: none;
 }
@@ -1465,9 +1299,6 @@ input[type="checkbox"] {
     right: 25rem;
   }
 }
-/* Layar sempit: panel kiri dan kanan tidak tampil bersamaan, dan kartu tidak
-   boleh menutupi kontrol yang ditunjuknya. Semua kartu turun ke bawah layar,
-   di atas panel detail tapi tidak menimpa navigasi atas. */
 @media (max-width: 767px) {
   .kartu-petunjuk {
     left: 0.5rem;
@@ -1486,10 +1317,7 @@ input[type="checkbox"] {
   }
 }
 
-/* Kontrol menjatuhkan pin. */
-/* Kontrol menjatuhkan pin. Duduk sebaris dengan navigasi peta (lihat
-   App.jsx), bukan melayang di sudut kanan bawah tempat ia bertabrakan
-   dengan pita "Bandingkan kawasan". Tanpa emoji. */
+/* Tombol jatuhkan pin */
 .tombol-pin {
   border-radius: 0.25rem;
   background: rgba(15, 23, 42, 0.85);
@@ -1507,8 +1335,6 @@ input[type="checkbox"] {
   color: #2b2000;
   font-weight: 700;
 }
-/* Kursor berubah saat mode menyala, jadi keadaannya terbaca di peta itu
-   sendiri, bukan hanya di tombolnya. */
 .peta-mode-pin .maplibregl-canvas {
   cursor: crosshair;
 }
@@ -1543,16 +1369,13 @@ input[type="checkbox"] {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* Sidebar bertab: satu wadah untuk Bobot, Lapisan, dan Legenda. Menggantikan
-   tiga panel melayang yang dulu berebut sudut yang sama. */
+/* Sidebar bertab */
 .control-panel {
   border: 1px solid #bbd7c626;
   background: #20332ef2;
   box-shadow: 0 8px 36px #0003;
 }
-/* Blur hanya di desktop. Di layar < 768 px backdrop-filter dihitung ulang
-   tiap frame saat peta digeser dan mahal di GPU HP mid-range; latar 0,95
-   sudah cukup pekat tanpa blur. */
+/* Blur hanya di desktop karena mahal bagi GPU ponsel. */
 @media (min-width: 768px) {
   .control-panel {
     backdrop-filter: blur(6px);
@@ -1599,7 +1422,7 @@ input[type="checkbox"] {
   z-index: 40;
   border-left: 1px solid #b6d9c833;
 }
-/* Daftar tempat makan dan layanan di dalam satu kawasan. */
+/* Daftar tempat */
 .poi-daftar {
   margin-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -1611,8 +1434,6 @@ input[type="checkbox"] {
   gap: 5px;
   margin-bottom: 8px;
 }
-/* Kategori yang diminta pengguna: dibedakan warna DAN ketebalan, bukan
-   warna saja. */
 .sig-label {
   display: block;
   font-size: 10px;
@@ -1813,9 +1634,7 @@ input[type="checkbox"] {
 .compare-header > span:not(:first-child) {
   text-align: right;
 }
-/* --- Halaman Metodologi ---------------------------------------------------
-   Dua kolom di layar lebar: daftar isi menempel di kiri, isi di kanan. Di
-   bawah 1024 px daftar isi jadi satu blok di atas isi, tidak menempel. */
+/* Halaman Metodologi */
 .metodologi-ringkasan {
   margin-top: 20px;
   padding: 16px 18px;
@@ -1881,7 +1700,6 @@ input[type="checkbox"] {
 .metodologi-daftar a:hover {
   color: #cbd5e1;
 }
-/* Bagian yang sedang dibaca ditandai warna DAN ketebalan, bukan warna saja. */
 .metodologi-daftar a.is-aktif {
   color: #7fc98a;
   font-weight: 600;
@@ -1899,10 +1717,6 @@ input[type="checkbox"] {
 .metodologi-kelompok:first-child {
   margin-top: 0;
 }
-/* Jarak antar bagian SAMA, tidak bergantung panjang isinya.
-   Menimpa .story-section yang membawa border-top dan padding asimetris:
-   di sini pemisah antar bagian sudah dikerjakan garis .metodologi-kelompok,
-   jadi garis tambahan per bagian hanya jadi derau. */
 .metodologi-bagian.story-section {
   border-top: none;
   padding: 0;
@@ -1945,7 +1759,6 @@ input[type="checkbox"] {
   line-height: 1.55;
   color: #64748b;
 }
-/* Rumus sebagai notasi matematis, bukan blok kode setengah Indonesia. */
 .metodologi-rumus-blok {
   margin: 12px 0 10px;
   padding: 14px 16px;
@@ -1979,7 +1792,6 @@ input[type="checkbox"] {
 .metodologi-simbol b {
   color: #cbd5e1;
 }
-/* Tabel: satu gaya untuk seluruh halaman. */
 .metodologi-tabel {
   margin-top: 8px;
   overflow-x: auto;
@@ -2021,7 +1833,6 @@ input[type="checkbox"] {
   font-weight: 600;
   color: #fee2e2;
 }
-/* Lipatan: tabel panjang dan definisi indikator tertutup secara bawaan. */
 .lipatan {
   margin-top: 8px;
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -2199,7 +2010,6 @@ input[type="checkbox"] {
   .detail-panel.md\:w-\[460px\] {
     width: 480px;
   }
-  /* Panel kanan (rute, banding) menyingkir saat panel kawasan terbuka. */
   .comparison-controls {
     top: 60px;
   }
@@ -2253,9 +2063,7 @@ input[type="checkbox"] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* Aturan di atas hanya memangkas durasi; animation-delay tetap berlaku,
-     jadi garis jalan bisa sempat berkedip sebelum muncul. Matikan animasinya
-     sama sekali dan tampilkan garis utuh sejak awal. */
+  /* Matikan animasi sepenuhnya; memangkas durasi saja menyisakan animation-delay. */
   .tekstur-jalan path {
     animation: none !important;
     stroke-dasharray: none !important;
@@ -2263,9 +2071,7 @@ input[type="checkbox"] {
   }
 }
 
-/* Popup hover gerbang: kecil, tidak menangkap pointer supaya tidak
-   mengganggu klik pada gerbang di bawahnya. */
-/* Tautan Google Maps di dalam popup titik. */
+/* Tautan Google Maps di popup */
 .popup-tautan-maps {
   display: block;
   margin-top: 10px;
@@ -2303,13 +2109,13 @@ input[type="checkbox"] {
   display: inline-block;
 }
 
-/* Bright landing page; the photo is illustrative, never a surveyed listing. */
 @media (max-width: 767px) {
-  .map-comparing .control-panel { top: 174px; }
+  .map-comparing .control-panel {
+    top: 174px;
+  }
 }
 
-/* Panel bobot: jatah poin tetap 100. Angka yang tampil adalah POIN yang
-   dibagikan pengguna, bukan persentase hasil normalisasi. */
+/* Panel bobot */
 .jatah-poin {
   display: flex;
   align-items: baseline;
@@ -2334,8 +2140,6 @@ input[type="checkbox"] {
   color: #9bcf5f;
   font-variant-numeric: tabular-nums;
 }
-/* Porsi relatif: angka yang benar-benar menentukan skor. Dibuat lebih redup
-   daripada poinnya supaya tidak bersaing, tapi tetap terbaca. */
 .poin-porsi {
   font-weight: 500;
   font-size: 11px;
@@ -2345,11 +2149,7 @@ input[type="checkbox"] {
   accent-color: #9bcf5f;
 }
 
-/* --- Panel bandingkan kawasan --------------------------------------------
-   Vonis dulu, tabel angka di balik tombol. */
-/* Tombol aksi di panel gelap. Warnanya dari skala skor produk
-   (design.js scoreColors[4] #46a35a), bukan biru terang yang tidak punya
-   rujukan di palet mana pun. Kontras teks #08150d di atasnya 5,9:1 (lolos AA). */
+/* Panel bandingkan kawasan */
 .tombol-aksi {
   background: #46a35a;
   color: #08150d;
@@ -2419,7 +2219,6 @@ input[type="checkbox"] {
 .tombol-detail:hover {
   background: #ffffff1a;
 }
-/* Sel unggul: tebal + latar tipis, tidak bergantung warna saja. */
 .sel-unggul {
   font-weight: 700;
   color: #ffffff;
@@ -2471,8 +2270,6 @@ input[type="checkbox"] {
   color: #8fa39a;
 }
 
-/* Kartu A/B: warnanya harus cukup tegas untuk dicocokkan dengan garis
-   heksagon di peta, tapi tidak boleh memakai warna dari skala skor. */
 .kartu-banding {
   border: 2px solid;
   border-radius: 10px;
@@ -2483,8 +2280,6 @@ input[type="checkbox"] {
   font-weight: 700;
   letter-spacing: 0.02em;
 }
-/* Huruf A/B besar di sudut: pembeda yang tidak bergantung warna sama sekali,
-   untuk pengguna buta warna. */
 .kartu-banding::before {
   content: attr(data-huruf);
   float: right;
@@ -2495,8 +2290,7 @@ input[type="checkbox"] {
   opacity: 0.55;
 }
 
-/* --- Alokasi poin prioritas ------------------------------------------------
-   12 poin untuk 24 kotak: mengalokasikan berarti benar-benar memilih. */
+/* Alokasi poin prioritas */
 .alokasi {
   display: grid;
   gap: 14px;
@@ -2512,7 +2306,6 @@ input[type="checkbox"] {
   font-weight: 600;
   color: var(--aksen);
 }
-/* Kedipan saat poin tidak cukup: memberi tahu tanpa pesan error. */
 .alokasi-sisa.is-kedip {
   animation: kedip-sisa 0.45s ease;
 }
@@ -2526,7 +2319,6 @@ input[type="checkbox"] {
     color: #c2352c;
   }
 }
-/* Dua pintasan berdampingan: "Bagi rata" dan "Mendekati bawaan". */
 .alokasi-pintasan {
   display: flex;
   gap: 6px;
@@ -2572,7 +2364,6 @@ input[type="checkbox"] {
   outline-offset: 3px;
   border-radius: 4px;
 }
-/* Terisi vs kosong dibedakan isi penuh versus outline, bukan warna saja. */
 .kotak {
   flex: 1;
   height: 26px;
@@ -2614,8 +2405,6 @@ input[type="checkbox"] {
 }
 
 @media (max-width: 480px) {
-  /* Layar sempit: nama + persen di baris sendiri, kotak jadi batang
-     bersegmen selebar penuh dengan target sentuh 44 px. */
   .kotak {
     height: 44px;
   }
@@ -2627,8 +2416,6 @@ input[type="checkbox"] {
   }
 }
 
-/* Alokasi poin di panel bobot /peta: latarnya gelap, jadi tokennya dibalik.
-   Struktur dan interaksinya sama persis dengan yang di beranda. */
 .weight-panel .alokasi-sisa {
   color: #9bcf5f;
 }

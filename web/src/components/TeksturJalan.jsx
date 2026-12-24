@@ -1,12 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-// Lapisan latar dari jaringan jalan Sleman. `public/tekstur-jalan.svg`
-// dibangkitkan sekali oleh scripts/buat_tekstur_jalan.py dari graf yang sama
-// yang dipakai pipeline; komponen ini hanya menyisipkan berkas statis itu.
+// Latar jaringan jalan Sleman, dibangkitkan oleh scripts/buat_tekstur_jalan.py.
 
-// Rasio viewBox berkas (1600 x 2256). Dipakai menghitung berapa salinan
-// vertikal yang dibutuhkan; kalau berkas dibangkitkan ulang dengan rasio
-// berbeda, nilai ini ikut dibaca dari viewBox-nya.
 const RASIO_BAWAAN = 2256 / 1600;
 
 export default function TeksturJalan() {
@@ -29,7 +24,6 @@ export default function TeksturJalan() {
         if (vb) setRasio(Number(vb[2]) / Number(vb[1]));
         setSvg(t);
       })
-      // Tekstur murni dekorasi turunan data; kalau gagal, latar polos saja.
       .catch(() => {});
     return () => {
       batal = true;
@@ -37,11 +31,8 @@ export default function TeksturJalan() {
     };
   }, []);
 
-  // Berapa salinan vertikal yang dibutuhkan agar tekstur menerus sampai dasar
-  // dokumen. ResizeObserver sengaja hanya bereaksi pada perubahan LEBAR dan
-  // setSalinan hanya dipanggil bila angkanya berubah: tinggi dokumen berubah
-  // tiap kali isi tumbuh, dan render ulang berarti mengurai lagi 445 KB SVG
-  // sekaligus mengulang animasinya dari awal.
+  // Jumlah salinan vertikal agar tekstur mencapai dasar halaman. Hanya bereaksi pada
+  // perubahan lebar karena mengurai ulang SVG mahal.
   useEffect(() => {
     if (!svg) return;
     const el = wadah.current;
@@ -60,7 +51,6 @@ export default function TeksturJalan() {
     hitung();
     lebarTerakhir = induk.clientWidth;
     const ro = new ResizeObserver(() => {
-      // Abaikan perubahan yang hanya menyentuh tinggi.
       if (induk.clientWidth === lebarTerakhir) return;
       lebarTerakhir = induk.clientWidth;
       hitung();
@@ -69,9 +59,7 @@ export default function TeksturJalan() {
     return () => ro.disconnect();
   }, [svg, rasio]);
 
-  // Objek __html dibuat SEKALI per (svg, rasio, salinan). Tanpa memo, tiap
-  // render induk membuat objek baru dan React menganggap isinya berubah,
-  // sehingga 445 KB itu diurai ulang walau markup-nya sama persis.
+  // Memo mencegah React mengurai ulang SVG pada tiap render.
   const salinanNode = useMemo(() => {
     if (!svg) return null;
     const html = { __html: svg };
@@ -80,8 +68,7 @@ export default function TeksturJalan() {
         key={i}
         className="tekstur-salinan"
         style={{ paddingTop: `${rasio * 100}%` }}
-        // dangerouslySetInnerHTML aman di sini: isinya artefak build milik
-        // sendiri dari public/, bukan masukan pengguna.
+        // Aman: isinya artefak build sendiri, bukan masukan pengguna.
         dangerouslySetInnerHTML={html}
       />
     ));

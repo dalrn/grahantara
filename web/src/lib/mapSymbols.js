@@ -1,4 +1,4 @@
-// Local sprites keep labels and transport icons available without a glyph server.
+// Sprite dibuat lokal agar label dan ikon tidak bergantung pada server glyph.
 const campusLabels = {
   UGM: "UGM",
   UNY: "UNY",
@@ -22,38 +22,19 @@ function sprite(width, height, draw) {
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-// Geometri sprite kampus. Dipisah sebagai konstanta supaya lebar kotak dan
-// posisi teks tidak bisa lagi berselisih.
 const KAMPUS_FONT = "700 13px 'Plus Jakarta Sans', sans-serif";
-const KAMPUS_TEKS_X = 33; // teks mulai setelah ikon toga
-const KAMPUS_PAD_KANAN = 12; // jarak teks ke tepi dalam kotak
+const KAMPUS_TEKS_X = 33;
+const KAMPUS_PAD_KANAN = 12;
 
-/**
- * Lebar sprite diukur dari lebar teks sebenarnya, bukan jumlah huruf: huruf
- * kapital lebar seperti M dan W melewati taksiran per-huruf dan membuat
- * labelnya meluber dari kotak.
- */
+/** Lebar diukur dari teks sebenarnya; taksiran per huruf membuat label meluber. */
 function lebarSpriteKampus(ctx, label) {
   const teks = ctx.measureText(label).width;
   return Math.max(70, Math.ceil(KAMPUS_TEKS_X + teks + KAMPUS_PAD_KANAN));
 }
 
-/**
- * Sprite kampus. `sorot` menandai kampus TUJUAN pengguna.
- *
- * Kampus pilihan diberi KUNING TERANG, sedangkan kampus lain tetap
- * krem-cokelat.
- *
- * Isian kuning saja TIDAK cukup membedakan: diukur, #ffd400 hanya berselisih
- * 1,36:1 terhadap krem #fff8ed milik kampus lain, jadi dalam grayscale
- * keduanya nyaris sama terang. Karena itu pembedanya bertumpu pada GARIS TEPI
- * (cokelat tua #7a4a00, 2,8 px vs 1,5 px) dan tinta gelap, bukan pada warna
- * isian. Tinta #2b2000 di atas kuning berkontras 11,2:1.
- */
+/** Sprite kampus. `sorot` menandai kampus tujuan pengguna. */
 export function campusImage(name, sorot = false) {
   const label = campusLabels[name] || name;
-  // Pengukur sekali pakai: lebar kanvas harus diketahui SEBELUM kanvas
-  // sprite dibuat, jadi tidak bisa memakai ctx milik sprite itu sendiri.
   const pengukur = document.createElement("canvas").getContext("2d");
   pengukur.font = KAMPUS_FONT;
   const width = lebarSpriteKampus(pengukur, label);
@@ -74,7 +55,6 @@ export function campusImage(name, sorot = false) {
     ctx.lineTo(width / 2 + 5, 35);
     ctx.fill();
     ctx.stroke();
-    // Mortarboard silhouette.
     ctx.fillStyle = tinta;
     ctx.beginPath();
     ctx.moveTo(10, 16);
@@ -120,7 +100,6 @@ export function busImage() {
   });
 }
 
-// Use the original, unclipped polygon so the label stays stable across zooms.
 export function polygonCenter(feature) {
   const ring = feature.geometry?.coordinates?.[0];
   if (!Array.isArray(ring) || ring.length < 4) return null;

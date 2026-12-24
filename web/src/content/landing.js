@@ -1,4 +1,4 @@
-// Seluruh teks halaman beranda, disusun mengikuti urutan tampilannya.
+// Seluruh teks halaman beranda.
 export const TEKS = {
   nav: {
     labelBeranda: "Grahantara beranda",
@@ -67,7 +67,6 @@ export const TEKS = {
       kembali: "Kembali ubah catatan",
     },
 
-    // Hanya muncul bila metadata.versi diawali "stub".
     stub: (versi) =>
       `DATA PALSU (${versi}) - angka pada peta ini acak, bukan hasil analisis`,
   },
@@ -78,13 +77,12 @@ export const TEKS = {
       connectivity:
         "Jarak ke halte, jumlah rute, dan apakah ada koridor yang benar-benar sampai ke kampusmu.",
       affordability:
-        "Harga kos di sekitar kawasan, bersumber dari survei harga tim di lapangan.",
+        "Harga kos dan harga makan di sekitar kawasan, dari survei tim dan estimasi.",
       amenity:
         "Kepadatan dan keragaman tempat makan, serta layanan harian seperti minimarket dan laundry.",
       walkability:
         "Keteduhan, penerangan malam, kerapatan simpang, ketenangan lalu lintas, dan ketersediaan jalur pejalan kaki.",
     },
-    // `kurang` berisi dimensi yang cakupannya belum penuh, dari SebaranDimensi.
     catatan: (jumlah, kurang = []) =>
       kurang.length === 0
         ? `Tiap grafik adalah sebaran skor dimensi itu, dihitung untuk seluruh ${jumlah} kawasan.`

@@ -10,21 +10,20 @@ import {
   NAMA_DIMENSI,
   DIMENSI_UI,
   LABEL_SUMBER,
+  labelEstimasi,
 } from "../lib/kamus";
 import { BOBOT_DEFAULT, BOBOT_INDIKATOR } from "../config";
 import {
   DEFINISI,
   RINGKASAN,
   PENJELASAN_MODEL,
+  CAKUPAN_ESTIMASI,
   LABEL_PRESISI,
 } from "../content/metodologi.js";
 
 const URUTAN_INDIKATOR = KELOMPOK_INDIKATOR.flatMap((k) => k.kunci);
 const DIMENSI = DIMENSI_UI.map((d) => d.kunci);
 
-// Tiga kelompok, karena delapan bagian sejajar menyembunyikan bahwa isinya
-// bertingkat: cara menghitung, asal data, lalu hal yang perlu diketahui
-// pembaca sebelum memakai angkanya.
 const KELOMPOK = [
   {
     id: "cara",
@@ -63,7 +62,6 @@ function kelompokDimensi(kunci) {
   return KELOMPOK_INDIKATOR.find((k) => k.kunci.includes(kunci));
 }
 
-/** Bagian yang bisa dilipat, tertutup secara bawaan. */
 function Lipatan({ ringkas, terbukaAwal = false, children }) {
   const [terbuka, setTerbuka] = useState(terbukaAwal);
   return (
@@ -108,9 +106,6 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
       .catch(() => setData(null));
   }, []);
 
-  // Tandai bagian yang sedang dibaca di daftar isi. rootMargin atas -45%
-  // membuat penandanya berpindah saat judul mencapai sekitar sepertiga atas
-  // layar, bukan saat baru menyentuh tepi bawah.
   useEffect(() => {
     if (!data) return;
     const pengamat = new IntersectionObserver(
@@ -161,7 +156,6 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
   const jumlah = data?.metadata?.jumlah ?? data?.features?.length ?? null;
   const bobotMeta = data?.metadata?.bobot_default ?? null;
 
-  // --- cakupan per indikator: jumlah nilai non-null, satuan, sumber ---
   const indikator = {};
   if (data) {
     for (const k of URUTAN_INDIKATOR) {
@@ -187,8 +181,7 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
     }
   }
 
-  // Cakupan diringkas DARI DATA, bukan ditulis manual: kalimat manual jadi
-  // basi begitu datanya berubah.
+  // Cakupan dihitung dari data agar tidak perlu diperbarui manual.
   const indikatorPenuh = URUTAN_INDIKATOR.filter(
     (k) => jumlah && indikator[k]?.punya === jumlah,
   ).length;
@@ -199,7 +192,6 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
     (k) => (indikator[k]?.punya ?? 0) === 0,
   );
 
-  // --- dimensi kosong (properties.dimensi_kosong) ---
   const kosongPerDimensi = {};
   let denganKosong = 0;
   if (data) {
@@ -211,10 +203,11 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
     }
   }
   const dimKosong = DIMENSI.filter((d) => kosongPerDimensi[d] > 0)
-    .map((d) => `${NAMA_DIMENSI[d] ?? d} (${formatBilangan(kosongPerDimensi[d])})`)
+    .map(
+      (d) => `${NAMA_DIMENSI[d] ?? d} (${formatBilangan(kosongPerDimensi[d])})`,
+    )
     .join(", ");
 
-  // --- rentang skor dan subskor, dihitung dari data ---
   const rentang = (() => {
     if (!data) return null;
     const skor = data.features.map((f) => f.properties.skor);
@@ -233,7 +226,6 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
     };
   })();
 
-  // --- kos ---
   const kosData = kos?.features ?? [];
   const kosTotal = kosData.length;
   const sebarSumber = {};
@@ -257,9 +249,6 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
       }
     }
   }
-  // Hanya sumber yang BENAR-BENAR dipakai indikator. Sumber tanpa indikator
-  // (mis. nilai enum kosong, atau sumber yang sudah digantikan) tidak punya
-  // tempat di tabel yang dibaca orang luar.
   const sumberTerpakai = Object.keys(LABEL_SUMBER).filter(
     (k) => k !== "tidak_tersedia" && indikatorPerSumber[k]?.length,
   );
@@ -307,8 +296,6 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
           </div>
         ) : null}
 
-        {/* Ringkasan tanpa notasi, untuk pembaca yang datang dari beranda.
-            Bagian teknis menyusul setelah daftar isi. */}
         <section className="metodologi-ringkasan">
           {RINGKASAN.map((k) => (
             <p key={k}>{k}</p>
@@ -339,7 +326,6 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
           </nav>
 
           <div className="metodologi-utama">
-            {/* ---------------- 1. Cara skor dihitung ---------------- */}
             <h2 className="metodologi-kelompok">{KELOMPOK[0].judul}</h2>
 
             <Bagian id="wilayah" judul="Wilayah studi">
@@ -347,8 +333,8 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                 Wilayah studi adalah sabuk kampus Sleman, DIY, dibagi menjadi{" "}
                 {jumlah !== null ? formatBilangan(jumlah) : "-"} heksagon H3
                 resolusi 9. Tiap heksagon berluas sekitar 0,1 km² dengan lebar
-                sekitar 380 m, cukup kecil untuk terasa sebagai satu
-                lingkungan, cukup besar untuk punya beberapa pilihan kos.
+                sekitar 380 m, cukup kecil untuk terasa sebagai satu lingkungan,
+                cukup besar untuk punya beberapa pilihan kos.
               </p>
               <p className="metodologi-p">
                 Semua jarak dihitung pada proyeksi meter (UTM 49S), dan graf
@@ -361,9 +347,9 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
             <Bagian id="definisi" judul="Definisi indikator">
               <p className="metodologi-p">
                 Enam belas indikator, empat dimensi. Satuan seperti
-                &ldquo;indeks&rdquo; tidak berarti apa pun tanpa cara
-                hitungnya, jadi tiap indikator dijabarkan: apa yang diukur,
-                rumusnya, cakupan spasialnya, dan arah mana yang lebih baik.
+                &ldquo;indeks&rdquo; tidak berarti apa pun tanpa cara hitungnya,
+                jadi tiap indikator dijabarkan: apa yang diukur, rumusnya,
+                cakupan spasialnya, dan arah mana yang lebih baik.
               </p>
               {KELOMPOK_INDIKATOR.map((kel) => (
                 <div key={kel.dimensi} className="definisi-dimensi">
@@ -385,9 +371,9 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                                 {ik.satuan}
                               </span>
                             )}
-                            {d.estimasi && (
+                            {labelEstimasi(k) && (
                               <span className="definisi-estimasi">
-                                estimasi
+                                {labelEstimasi(k).toLowerCase()}
                               </span>
                             )}
                           </span>
@@ -423,12 +409,15 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
               </p>
               <ol className="metodologi-ol">
                 <li>
-                  <b>Normalisasi jadi peringkat.</b> Nilai tiap indikator
-                  diubah menjadi peringkat persentil (ECDF) terhadap{" "}
-                  <b>seluruh heksagon wilayah studi yang punya nilai untuk
-                  indikator itu</b>, bukan terhadap nilai maksimum teoretis dan
-                  bukan terhadap subhimpunan mana pun. Hasilnya 0 sampai 1. Nilai yang
-                  sama mendapat peringkat rata-rata. Indikator tanpa data tidak
+                  <b>Normalisasi jadi peringkat.</b> Nilai tiap indikator diubah
+                  menjadi peringkat persentil (ECDF) terhadap{" "}
+                  <b>
+                    seluruh heksagon wilayah studi yang punya nilai untuk
+                    indikator itu
+                  </b>
+                  , bukan terhadap nilai maksimum teoretis dan bukan terhadap
+                  subhimpunan mana pun. Hasilnya 0 sampai 1. Nilai yang sama
+                  mendapat peringkat rata-rata. Indikator tanpa data tidak
                   mendapat persentil sama sekali, persentil akan menyiratkan
                   kita tahu sesuatu.
                 </li>
@@ -439,10 +428,10 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                   diubah pengguna; angkanya ada di tabel bawah.
                 </li>
                 <li>
-                  <b>Normalisasi ulang bila ada yang hilang.</b> Indikator
-                  tanpa data dikeluarkan, lalu bobot indikator yang tersisa di
-                  dimensi itu dibagi ulang sehingga totalnya kembali 1. Tidak
-                  ada imputasi nilai tengah 0,5.
+                  <b>Normalisasi ulang bila ada yang hilang.</b> Indikator tanpa
+                  data dikeluarkan, lalu bobot indikator yang tersisa di dimensi
+                  itu dibagi ulang sehingga totalnya kembali 1. Tidak ada
+                  imputasi nilai tengah 0,5.
                 </li>
               </ol>
               <p className="metodologi-rumus-blok">
@@ -456,13 +445,13 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                   <b>
                     p<sub>i</sub>
                   </b>{" "}
-                 , peringkat persentil indikator <i>i</i>, bernilai 0 sampai 1
+                  , peringkat persentil indikator <i>i</i>, bernilai 0 sampai 1
                 </li>
                 <li>
                   <b>
                     w<sub>i</sub>
                   </b>{" "}
-                 , bobot indikator <i>i</i> di dalam dimensinya
+                  , bobot indikator <i>i</i> di dalam dimensinya
                 </li>
                 <li>
                   <b>i ∈ d</b>, hanya indikator dimensi itu yang{" "}
@@ -532,7 +521,7 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                   <b>
                     w<sub>d</sub>
                   </b>{" "}
-                 , bobot dimensi <i>d</i>
+                  , bobot dimensi <i>d</i>
                 </li>
                 <li>
                   <b>W</b>, jumlah bobot dimensi di dalam D, sebagai penormal
@@ -564,8 +553,8 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                   <b>Eksklusi dimensi kosong.</b> Dimensi yang seluruh
                   indikatornya tidak tersedia ditulis subskor 0 di berkas data
                   karena skema mewajibkan angka, TETAPI dikeluarkan dari
-                  perhitungan dan bobotnya dibagi ulang ke dimensi yang
-                  tersisa. Nol di situ berarti tidak ada data, bukan nilai nol.
+                  perhitungan dan bobotnya dibagi ulang ke dimensi yang tersisa.
+                  Nol di situ berarti tidak ada data, bukan nilai nol.
                   {jumlah !== null && denganKosong === 0 && (
                     <>
                       {" "}
@@ -623,8 +612,8 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                 paling penting baginya, bukan menggeser empat slider. Alasannya:
                 skor memakai bobot relatif, sehingga keempat slider di nilai
                 maksimum menghasilkan bobot yang sama persis dengan keempatnya
-                di nilai minimum, yaitu 25% untuk tiap dimensi. Pilihan
-                berbatas membuat perbedaan bobot selalu nyata.
+                di nilai minimum, yaitu 25% untuk tiap dimensi. Pilihan berbatas
+                membuat perbedaan bobot selalu nyata.
               </p>
               <div className="metodologi-tabel">
                 <table>
@@ -654,13 +643,12 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                 Bobot dari beranda menjadi posisi awal di panel prioritas
                 halaman peta, lalu poinnya bisa dibagi ulang sesuka pengguna.
                 Pilihan &ldquo;semuanya sama penting&rdquo; berarti tidak ada
-                preferensi khusus, jadi yang dipakai adalah bobot bawaan -
-                bukan pembagian rata, yang justru menyiratkan keempat dimensi
-                sama pentingnya.
+                preferensi khusus, jadi yang dipakai adalah bobot bawaan - bukan
+                pembagian rata, yang justru menyiratkan keempat dimensi sama
+                pentingnya.
               </p>
             </Bagian>
 
-            {/* ---------------- 2. Dari mana datanya ---------------- */}
             <h2 className="metodologi-kelompok">{KELOMPOK[1].judul}</h2>
 
             <Bagian id="cakupan" judul="Cakupan data">
@@ -669,17 +657,16 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                   {indikatorKosong.length === 0 &&
                   indikatorSebagian.length === 0 ? (
                     <>
-                      Seluruh {URUTAN_INDIKATOR.length} indikator tercakup penuh
-                      pada {formatBilangan(jumlah)} heksagon (100%).
+                      Seluruh {URUTAN_INDIKATOR.length} indikator terisi pada{" "}
+                      {formatBilangan(jumlah)} heksagon, tetapi sebagian
+                      nilainya adalah estimasi.
                     </>
                   ) : (
                     <>
                       {indikatorPenuh} dari {URUTAN_INDIKATOR.length} indikator
                       tercakup penuh pada {formatBilangan(jumlah)} heksagon
                       {indikatorSebagian.length > 0 && (
-                        <>
-                          ; {indikatorSebagian.length} tercakup sebagian
-                        </>
+                        <>; {indikatorSebagian.length} tercakup sebagian</>
                       )}
                       {indikatorKosong.length > 0 && (
                         <>
@@ -689,12 +676,17 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                       )}
                       .
                     </>
-                  )}{" "}
-                  Cakupan yang jujur lebih bernilai daripada tabel yang
-                  terlihat penuh.
+                  )}
                 </p>
               )}
-              <Lipatan ringkas={`Cakupan per indikator (${URUTAN_INDIKATOR.length} baris)`}>
+              <ul className="metodologi-ul">
+                {CAKUPAN_ESTIMASI.map((teks) => (
+                  <li key={teks}>{teks}</li>
+                ))}
+              </ul>
+              <Lipatan
+                ringkas={`Cakupan per indikator (${URUTAN_INDIKATOR.length} baris)`}
+              >
                 <div className="metodologi-tabel">
                   <table>
                     <thead>
@@ -812,15 +804,14 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
               </Lipatan>
             </Bagian>
 
-            {/* ---------- 3. Yang perlu diketahui pembaca ---------- */}
             <h2 className="metodologi-kelompok">{KELOMPOK[2].judul}</h2>
 
             <Bagian id="polaritas" judul="Polaritas indikator">
               <p className="metodologi-p">
                 Sebagian indikator berpolaritas terbalik: nilai lebih kecil
                 berarti kondisi lebih baik. Jarak ke halte 200 m lebih baik
-                daripada 2.000 m, dan harga sewa Rp 600 ribu lebih baik
-                daripada Rp 1,4 juta.
+                daripada 2.000 m, dan harga sewa Rp 600 ribu lebih baik daripada
+                Rp 1,4 juta.
               </p>
               <p className="metodologi-p">
                 Peringkat persentil <b>tidak</b> membalik arah dengan
@@ -845,10 +836,10 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                 </li>
                 <li>
                   <b>{NAMA_INDIKATOR.W5_tekanan_lalin}</b> dan{" "}
-                  <b>{NAMA_INDIKATOR.W4_banjir}</b> menyimpan{" "}
-                  <b>1 - tekanan</b> dan <b>1 - indeks bahaya</b>. Itu sebabnya
-                  keduanya dinamai menurut hal baiknya (ketenangan, keamanan),
-                  bukan hal buruknya.
+                  <b>{NAMA_INDIKATOR.W4_banjir}</b> menyimpan <b>1 - tekanan</b>{" "}
+                  dan <b>1 - indeks bahaya</b>. Itu sebabnya keduanya dinamai
+                  menurut hal baiknya (ketenangan, keamanan), bukan hal
+                  buruknya.
                 </li>
               </ul>
               <p className="metodologi-p">
@@ -863,8 +854,8 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
 
             <Bagian id="skala" judul="Skala skor dan subskor">
               <p className="metodologi-p">
-                Skor total dan subskor dimensi berada pada <b>skala berbeda</b>
-                , dan angkanya tidak bisa dibandingkan langsung. Subskor adalah
+                Skor total dan subskor dimensi berada pada <b>skala berbeda</b>,
+                dan angkanya tidak bisa dibandingkan langsung. Subskor adalah
                 rata-rata persentil, jadi sebarannya melebar hampir penuh. Skor
                 total adalah rata-rata geometrik atas keempat subskor, dan
                 rata-rata geometrik menarik nilai ekstrem ke tengah, sehingga
@@ -945,7 +936,8 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                   Harga sewa berasal dari{" "}
                   {kosTotal ? formatBilangan(kosTotal) : "-"} titik survei.
                   Sebagian dari media sosial dan spanduk, bukan seluruhnya
-                  wawancara langsung.
+                  wawancara langsung. Harga di kawasan yang tidak disurvei
+                  adalah estimasi kasar.
                 </li>
                 <li>
                   Sebagian koordinat kos adalah perkiraan tingkat ruas jalan,
@@ -958,8 +950,14 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
                 </li>
                 <li>
                   {NAMA_INDIKATOR.W6_integritas_jalur} adalah hasil{" "}
-                  <b>estimasi model</b>, bukan pengukuran langsung di tiap
-                  ruas. Penjelasan lengkapnya ada di bawah.
+                  <b>estimasi model</b>, bukan pengukuran langsung di tiap ruas.
+                  Penjelasan lengkapnya ada di bawah.
+                </li>
+                <li>
+                  {NAMA_INDIKATOR.A2_harga_makan} dan{" "}
+                  {NAMA_INDIKATOR.M3_keramaian} seluruhnya estimasi, sedangkan{" "}
+                  {NAMA_INDIKATOR.A1_harga_kos}, {NAMA_INDIKATOR.M2_keragaman},
+                  dan {NAMA_INDIKATOR.W4_banjir} sebagian estimasi.
                 </li>
                 <li>
                   Skor bersifat relatif terhadap wilayah studi, bukan nilai
@@ -991,9 +989,9 @@ export default function Metodologi({ onKembali, onBeranda, versi }) {
               <ul className="metodologi-ul">
                 <li>
                   <b>Menerjemahkan kebutuhan menjadi bobot.</b> Kalimat bebas
-                  yang ditulis pengguna di beranda dibaca menjadi kampus
-                  tujuan, anggaran, dan dimensi yang diprioritaskan. Hasilnya
-                  selalu ditampilkan untuk dikoreksi lebih dulu, tidak langsung
+                  yang ditulis pengguna di beranda dibaca menjadi kampus tujuan,
+                  anggaran, dan dimensi yang diprioritaskan. Hasilnya selalu
+                  ditampilkan untuk dikoreksi lebih dulu, tidak langsung
                   dipakai.
                 </li>
                 <li>

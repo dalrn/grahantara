@@ -1,22 +1,12 @@
-"""Render jaringan jalan Sleman jadi satu berkas SVG statis untuk latar beranda.
-
-Dijalankan SEKALI secara manual, bukan saat build dan bukan saat runtime:
+"""Render the Sleman street network as an SVG background for the home page.
 
     python web/scripts/buat_tekstur_jalan.py
 
-Sumbernya graf jalan kaki OSM yang sudah dipakai pipeline
-(`data/interim/walk_graph.graphml`, ~70 MB). Keluarannya
-`web/public/tekstur-jalan.svg`, hanya garis, tanpa isian, label, atau penanda.
+Input: data/interim/walk_graph.graphml
+Output: web/public/tekstur-jalan.svg
 
-Graf dibaca dengan iterparse, bukan networkx: yang dibutuhkan cuma koordinat
-simpul, pasangan ujung tiap sisi, dan tag `highway`, tidak perlu membangun
-objek graf lengkap di memori.
-
-Keluarannya TIGA <path>, satu per kelas jalan (utama / menengah / kecil),
-masing-masing dengan `class` sendiri. Ketebalan dan warnanya ditentukan CSS,
-bukan di sini, supaya bisa diubah tanpa membangkitkan ulang berkas 70 MB.
-Tiap path juga membawa `pathLength="1"` agar animasi stroke-dashoffset bisa
-memakai angka 0..1 tanpa perlu mengukur panjang nyata di runtime.
+Writes one <path> per road class. Colour and width come from CSS, and
+pathLength="1" lets the draw-in animation run from 0 to 1.
 """
 
 import xml.etree.ElementTree as ET
@@ -28,19 +18,15 @@ KELUARAN = AKAR / "web" / "public" / "tekstur-jalan.svg"
 
 NS = "{http://graphml.graphdrawing.org/xmlns}"
 
-# Batas wilayah studi, sama dengan BATAS di PetaHeksagon/PetaHero. Simpul di
-# luar ini dibuang supaya tekstur tidak memanjang ke buffer 2 km.
+# Study area bounds, same as BATAS in PetaHeksagon.jsx.
 LON_MIN, LAT_MIN = 110.334, -7.837
 LON_MAKS, LAT_MAKS = 110.473, -7.643
 
-LEBAR = 1600  # satuan viewBox; rasio mengikuti bentang wilayah studi
+LEBAR = 1600  # viewBox units
 
-# Ambang panjang segmen per kelas. Jalan utama dipertahankan sampai yang
-# pendek karena justru merekalah rangka teksturnya; jalan kecil disaring
-# lebih keras supaya ukuran berkas tetap masuk akal.
+# Minimum segment length per class, to limit the file size.
 AMBANG = {"utama": 2.0, "menengah": 4.0, "kecil": 11.0}
 
-# Tag highway OSM -> kelas tekstur.
 KELAS = {
     "motorway": "utama",
     "trunk": "utama",
@@ -56,15 +42,11 @@ KELAS = {
 
 
 def kelas_jalan(teks):
-    """Tag highway bisa berupa string atau daftar Python yang di-str().
-
-    Kalau daftar, kelas paling tinggi yang menang.
-    """
+    """Highest class in an OSM highway tag, which may be a stringified list."""
     if not teks:
         return "kecil"
     t = teks.strip()
     if t.startswith("["):
-        # "['living_street', 'residential']"
         isi = [b.strip(" '\"") for b in t.strip("[]").split(",")]
         peringkat = [KELAS.get(b, "kecil") for b in isi]
         for k in ("utama", "menengah"):
@@ -75,7 +57,7 @@ def kelas_jalan(teks):
 
 
 def kunci_atribut():
-    """Cari id key untuk x/y pada simpul dan highway pada sisi."""
+    """Find the GraphML key ids for node x/y and edge highway."""
     kx = ky = kh = None
     for _, el in ET.iterparse(GRAF, events=("start",)):
         if el.tag == f"{NS}key":
@@ -128,7 +110,7 @@ def main():
 
     span_lon = LON_MAKS - LON_MIN
     span_lat = LAT_MAKS - LAT_MIN
-    # Koreksi proyeksi sederhana agar bentuknya tidak gepeng di lintang -7,7.
+    # Correct for longitude shrinkage at latitude -7.7.
     tinggi = round(LEBAR * (span_lat / span_lon) / 0.99)
 
     def proyeksi(x, y):
@@ -160,22 +142,21 @@ def main():
         if kunci in terlihat:
             continue
         terlihat.add(kunci)
-        garis[kelas].append(
-            f"M{kunci[1]} {kunci[2]}L{kunci[3]} {kunci[4]}"
-        )
+        garis[kelas].append(f"M{kunci[1]} {kunci[2]}L{kunci[3]} {kunci[4]}")
 
     for k, v in garis.items():
         print(f"  {k:9s}: {len(v):,} garis")
     print(f"di luar batas: {dilewati:,}")
 
-    # Urutan path: kecil dulu, utama terakhir, supaya jalan utama menimpa.
+    # Main roads last, so they are drawn on top.
     bagian = "".join(
         f'<path class="jalan-{k}" pathLength="1" d="{"".join(garis[k])}"/>'
         for k in ("kecil", "menengah", "utama")
         if garis[k]
     )
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {LEBAR} {tinggi}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {LEBAR} {tinggi}" '
         f'fill="none" stroke="currentColor" stroke-linecap="round">'
         f"{bagian}</svg>"
     )

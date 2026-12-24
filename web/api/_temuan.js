@@ -1,20 +1,11 @@
-/**
- * Lapisan temuan: penalaran yang DIHITUNG di server, deterministik, dan bisa
- * diuji tanpa memanggil API mana pun.
- */
+/** Lapisan temuan: penalaran deterministik di server, tanpa memanggil model bahasa. */
 import { SEBARAN, KUANTIL } from "./_sebaran.js";
 import { NAMA_DIMENSI } from "./_namaDimensi.js";
 import { aktivitasHeksagon } from "./_aktivitas.js";
 
 const DIMENSI = Object.keys(NAMA_DIMENSI);
 
-/**
- * Ambang keputusan, SEMUANYA di sini sebagai konstanta bernama.
- *
- * Jangan menyebar angka ini ke dalam logika: kalau ambangnya perlu disetel,
- * yang disunting harus satu tempat, dan uji bisa mengacu ke nama, bukan ke
- * angka yang kebetulan sama.
- */
+/** Ambang keputusan seluruh temuan. */
 export const AMBANG = {
   // Persentil subskor dimensi terhadap seluruh wilayah studi.
   DIMENSI_TINGGI: 0.7,
@@ -22,32 +13,17 @@ export const AMBANG = {
   // Persentil indikator di dalam sebuah dimensi.
   INDIKATOR_TINGGI: 0.65,
   INDIKATOR_RENDAH: 0.35,
-  // Berapa bagian indikator penyusun yang harus lemah sebelum sebuah
-  // keunggulan disebut "rapuh".
   MAYORITAS: 0.5,
-  // Selisih subskor antar kawasan, diukur dalam SIMPANGAN BAKU dimensi itu.
-  // Dipakai supaya 6 poin di dimensi ber-sd 7,6 tidak disamakan dengan 6 poin
-  // di dimensi ber-sd 25,6.
+  // Selisih subskor antarkawasan dalam satuan simpangan baku dimensinya.
   SELISIH_BESAR: 0.8,
   SELISIH_SEDANG: 0.3,
-  // Jarak persentil antara indikator tertinggi dan terendah dalam satu
-  // dimensi, sebelum sebarannya disebut terbelah.
   RENTANG_TERBELAH: 0.5,
-  // Selisih SKOR AKHIR (poin, bukan simpangan baku) yang masih boleh disebut
-  // "praktis setara". Penjagaan terpisah dari rasio sd: karena sd tiap
-  // dimensi berbeda jauh, seluruh rasio bisa kecil sementara skor totalnya
-  // berbeda cukup terlihat di panel. Menyebut dua kawasan setara padahal
-  // angkanya jelas berbeda akan merusak kepercayaan.
+  // Selisih skor akhir (poin) yang masih disebut setara.
   SETARA_SELISIH_SKOR: 1.5,
-  // Paling banyak sekian temuan dikirim ke model.
   MAKS_TEMUAN: 3,
 };
 
-/**
- * Dampak nyata satu simpangan baku tiap dimensi terhadap SKOR AKHIR, dalam
- * poin. Diukur dari data: menaikkan subskor dimensi itu sebesar 1 sd, lalu
- * menghitung ulang rata-rata geometrik berbobot pada seluruh 2.134 heksagon.
- */
+/** Dampak satu simpangan baku tiap dimensi terhadap skor akhir, dalam poin. */
 export const DAMPAK_PER_SD = {
   connectivity: 7.57,
   affordability: 6.51,
@@ -69,10 +45,7 @@ export const JENIS = {
   BUKTI_LAPANGAN: "bukti_lapangan",
 };
 
-/**
- * Persentil sebuah subskor terhadap seluruh wilayah studi, lewat pencarian
- * biner pada 101 titik kuantil. Mengembalikan 0..1.
- */
+/** Persentil (0..1) sebuah subskor, lewat pencarian biner pada titik kuantil. */
 export function persentilDimensi(dimensi, nilai) {
   const q = KUANTIL[dimensi];
   if (!q || !Number.isFinite(nilai)) return null;
@@ -86,7 +59,6 @@ export function persentilDimensi(dimensi, nilai) {
   return lo / (q.length - 1);
 }
 
-/** Label kasar untuk sebuah persentil dimensi. */
 function tingkat(p) {
   if (p === null) return null;
   if (p >= AMBANG.DIMENSI_TINGGI) return "tinggi";
@@ -94,13 +66,7 @@ function tingkat(p) {
   return "menengah";
 }
 
-/**
- * Dimensi mana yang diberi poin terbanyak pengguna.
- *
- * Mengembalikan null bila keempatnya sama rata, dalam keadaan itu pengguna
- * tidak benar-benar memilih apa pun, jadi tidak ada "prioritas" yang bisa
- * dilanggar.
- */
+/** Dimensi berbobot terbesar, atau null bila keempatnya sama rata. */
 export function prioritasPengguna(bobot) {
   if (!bobot) return null;
   const nilai = DIMENSI.map((d) => [d, Number(bobot[d]) || 0]);
@@ -111,13 +77,9 @@ export function prioritasPengguna(bobot) {
   return teratas.map(([d]) => d);
 }
 
-/** Indikator satu dimensi dari larik indikator 16 butir yang berurutan. */
 function indikatorDimensi(indikator, dimensi, kelompok) {
   const kunci = kelompok?.[dimensi];
   if (!kunci) return [];
-  // Larik indikator dikirim berurutan mengikuti KELOMPOK_INDIKATOR, jadi
-  // irisannya bisa diambil lewat offset. Bila pemanggil menyediakan peta
-  // nama -> dimensi, itu yang dipakai.
   return indikator.filter((ik) => kunci.includes(ik.nama));
 }
 
@@ -127,12 +89,7 @@ const pct = (ik) => {
 };
 const ada = (ik) => Boolean(ik?.tersedia ?? ik?.sumber !== "tidak_tersedia");
 
-/**
- * Urutan prioritas jenis temuan. Makin kecil angkanya, makin dulu dipilih.
- *
- * Dua jenis WAJIB lolos karena mengubah seluruh nada kalimat: konflik dengan
- * prioritas pengguna, dan dua kawasan yang praktis setara.
- */
+/** Makin kecil angkanya, makin dulu dipilih. */
 const PRIORITAS_JENIS = {
   [JENIS.PEMENANG_KALAH_PRIORITAS]: 0,
   [JENIS.PRAKTIS_SETARA]: 0,
@@ -145,12 +102,7 @@ const PRIORITAS_JENIS = {
   [JENIS.BUKTI_LAPANGAN]: 4,
 };
 
-/**
- * Kekuatan sinyal sebuah temuan, dipakai mengurutkan di dalam satu tingkat
- * prioritas. Ditimbang DAMPAK dimensi terhadap skor akhir, bukan hanya
- * kelangkaannya, temuan di Lingkungan jalan kaki yang langka tapi hampir
- * tidak menggerakkan skor tidak boleh menggeser temuan di Akses transportasi.
- */
+/** Kekuatan temuan, ditimbang dengan dampak dimensinya terhadap skor akhir. */
 function kekuatan(t) {
   const dampak = DAMPAK_PER_SD[t.dimensi] ?? 1;
   if (t.jenis === JENIS.KEUNGGULAN_RAPUH)
@@ -163,13 +115,6 @@ function kekuatan(t) {
   return dampak * 20;
 }
 
-/**
- * Pilih paling banyak AMBANG.MAKS_TEMUAN temuan, urutan prioritas tetap.
- *
- * Menaikkan ambang deteksi hanya menggeser masalahnya; yang dibutuhkan adalah
- * seleksi. Dengan begini model tidak perlu memilih sendiri, dan temuan kuat
- * tidak tenggelam di antara temuan lemah.
- */
 export function pilihTemuan(semua, maks = AMBANG.MAKS_TEMUAN) {
   return [...semua]
     .sort((a, b) => {
@@ -181,21 +126,20 @@ export function pilihTemuan(semua, maks = AMBANG.MAKS_TEMUAN) {
     .slice(0, maks);
 }
 
-/**
- * Temuan untuk RINGKASAN SATU KAWASAN.
- *
- * `kelompok` memetakan dimensi -> daftar nama indikator penyusunnya, supaya
- * modul ini tidak perlu tahu urutan internal larik indikator.
- */
-export function temuanKawasan({ h3Index, subskor, dimensiKosong = [], bobot, indikator = [], kelompok, bobotIndikator }) {
+/** Temuan untuk ringkasan satu kawasan. */
+export function temuanKawasan({
+  h3Index,
+  subskor,
+  dimensiKosong = [],
+  bobot,
+  indikator = [],
+  kelompok,
+  bobotIndikator,
+}) {
   const temuan = [];
   const kosong = new Set(dimensiKosong);
   const posisi = {};
 
-  // KONTEKS, bukan temuan. Posisi keempat dimensi SELALU ada, jadi kalau
-  // dicampur ke array temuan, model tidak punya cara membedakan mana yang
-  // menonjol dan mana yang cuma latar. Dikirim terpisah supaya "temuan"
-  // benar-benar berarti "hal yang tidak selalu muncul".
   const konteks = [];
   for (const d of DIMENSI) {
     if (kosong.has(d)) continue;
@@ -221,15 +165,8 @@ export function temuanKawasan({ h3Index, subskor, dimensiKosong = [], bobot, ind
     const butir = indikatorDimensi(indikator, d, kelompok).filter(ada);
     if (!butir.length) continue;
 
-    // (b) Keunggulan TERKONSENTRASI: dimensi tinggi karena satu indikator
-    // ekstrem, sisanya biasa saja.
-    //
-    // Bentuk lama ("mayoritas indikator lemah") nyaris tidak pernah menyala:
-    // subskor adalah rata-rata berbobot persentil indikatornya, jadi dimensi
-    // tinggi dengan mayoritas indikator lemah memang jarang secara matematis.
-    // Ujinya sekarang langsung: BUANG indikator tertinggi, hitung ulang
-    // subskornya dengan bobot sisanya dinormalisasi. Kalau jatuh di bawah
-    // median wilayah, keunggulan itu memang bertumpu pada satu hal.
+    // Keunggulan terkonsentrasi: tanpa indikator tertingginya, subskor dimensi ini
+    // jatuh di bawah median wilayah.
     if (p >= AMBANG.DIMENSI_TINGGI && butir.length >= 2) {
       const berbobot = butir
         .map((ik) => ({ ik, q: pct(ik), w: bobotIndikator?.[ik.nama] ?? 1 }))
@@ -242,7 +179,10 @@ export function temuanKawasan({ h3Index, subskor, dimensiKosong = [], bobot, ind
           const tanpaTertinggi =
             (100 * sisa.reduce((t, x) => t + x.w * x.q, 0)) / totalW;
           const medianWilayah = SEBARAN[d]?.median;
-          if (Number.isFinite(medianWilayah) && tanpaTertinggi < medianWilayah) {
+          if (
+            Number.isFinite(medianWilayah) &&
+            tanpaTertinggi < medianWilayah
+          ) {
             temuan.push({
               jenis: JENIS.KEUNGGULAN_RAPUH,
               dimensi: d,
@@ -255,12 +195,12 @@ export function temuanKawasan({ h3Index, subskor, dimensiKosong = [], bobot, ind
           }
         }
       }
-
     }
 
-    // (d) Dimensi kuat yang mengandung indikator taksiran.
     if (p >= AMBANG.DIMENSI_TINGGI) {
-      const taksiran = butir.filter((ik) => ik.estimasi || ik.sumber === "model");
+      const taksiran = butir.filter(
+        (ik) => ik.estimasi || ik.sumber === "model",
+      );
       if (taksiran.length) {
         temuan.push({
           jenis: JENIS.BERGANTUNG_TAKSIRAN,
@@ -271,7 +211,6 @@ export function temuanKawasan({ h3Index, subskor, dimensiKosong = [], bobot, ind
       }
     }
 
-    // (e) Sebaran indikator terbelah di dalam satu dimensi.
     const q = butir.map(pct).filter((x) => x !== null);
     if (q.length >= 2) {
       const maks = Math.max(...q);
@@ -294,7 +233,6 @@ export function temuanKawasan({ h3Index, subskor, dimensiKosong = [], bobot, ind
     }
   }
 
-  // (c) Konflik dengan prioritas pengguna.
   const prioritas = prioritasPengguna(bobot);
   if (prioritas) {
     for (const d of prioritas) {
@@ -312,8 +250,6 @@ export function temuanKawasan({ h3Index, subskor, dimensiKosong = [], bobot, ind
     }
   }
 
-  // Kawasan yang benar-benar dikunjungi tim. Hanya 1,6% wilayah studi punya
-  // ini, jadi ketiadaannya normal dan tidak dilaporkan sebagai kekurangan.
   const bukti = aktivitasHeksagon(h3Index);
   if (bukti) {
     temuan.push({
@@ -328,7 +264,6 @@ export function temuanKawasan({ h3Index, subskor, dimensiKosong = [], bobot, ind
   return { konteks, temuan: pilihTemuan(temuan), semuaTemuan: temuan };
 }
 
-/** Selisih dalam satuan simpangan baku dimensi itu. */
 function beratSelisih(dimensi, selisih) {
   const sd = SEBARAN[dimensi]?.simpanganBaku;
   if (!sd) return { rasio: null, tingkat: "tidak diketahui" };
@@ -342,16 +277,14 @@ function beratSelisih(dimensi, selisih) {
   return { rasio: +rasio.toFixed(2), tingkat: t };
 }
 
-/** Temuan untuk PERBANDINGAN DUA KAWASAN. */
+/** Temuan untuk perbandingan dua kawasan. */
 export function temuanBanding({ a, b, bobot, kelompok }) {
   const temuan = [];
-  // Selisih keempat dimensi SELALU ada -> konteks, bukan temuan.
   const konteks = [];
   const kosongA = new Set(a.dimensiKosong ?? []);
   const kosongB = new Set(b.dimensiKosong ?? []);
   const perDimensi = {};
 
-  // (a) Apakah selisih tiap dimensi berarti.
   for (const d of DIMENSI) {
     if (kosongA.has(d) || kosongB.has(d)) continue;
     const vA = a.subskor?.[d];
@@ -372,8 +305,6 @@ export function temuanBanding({ a, b, bobot, kelompok }) {
       simpanganBaku: SEBARAN[d]?.simpanganBaku,
       rasioSd: berat.rasio,
       tingkat: berat.tingkat,
-      // Dampak nyata ke skor akhir, supaya "besar" secara kelangkaan tidak
-      // terbaca sebagai "besar" secara pengaruh.
       dampakSkor: +(berat.rasio * (DAMPAK_PER_SD[d] ?? 0)).toFixed(1),
       unggul,
     });
@@ -381,12 +312,8 @@ export function temuanBanding({ a, b, bobot, kelompok }) {
 
   const terbandingkan = Object.values(perDimensi);
 
-  // (b) Kedua kawasan praktis setara.
-  //
-  // DUA syarat, bukan satu. Rasio simpangan baku saja tidak cukup: karena sd
-  // tiap dimensi berbeda jauh, seluruh rasio bisa kecil sementara skor
-  // totalnya berbeda cukup terlihat di panel. Menyebut dua kawasan setara
-  // padahal angkanya jelas berbeda akan merusak kepercayaan.
+  // Dua syarat: rasio simpangan baku bisa kecil di semua dimensi sementara skor
+  // akhirnya tetap berbeda cukup jauh.
   const selisihSkor = Math.abs((a.skor ?? 0) - (b.skor ?? 0));
   if (
     terbandingkan.length &&
@@ -399,7 +326,6 @@ export function temuanBanding({ a, b, bobot, kelompok }) {
     });
   }
 
-  // (c) Pemenang total kalah di dimensi prioritas pengguna.
   const prioritas = prioritasPengguna(bobot);
   const pemenang =
     Number.isFinite(a.skor) && Number.isFinite(b.skor)
@@ -425,17 +351,23 @@ export function temuanBanding({ a, b, bobot, kelompok }) {
     }
   }
 
-  // (d) dan (e): keunggulan dimensi yang rapuh atau bersumber taksiran.
   for (const d of DIMENSI) {
     const x = perDimensi[d];
     if (!x || x.unggul === "setara") continue;
     const menang = x.unggul === "A" ? a : b;
     const kalah = x.unggul === "A" ? b : a;
-    const butirMenang = indikatorDimensi(menang.indikator ?? [], d, kelompok).filter(ada);
-    const butirKalah = indikatorDimensi(kalah.indikator ?? [], d, kelompok).filter(ada);
+    const butirMenang = indikatorDimensi(
+      menang.indikator ?? [],
+      d,
+      kelompok,
+    ).filter(ada);
+    const butirKalah = indikatorDimensi(
+      kalah.indikator ?? [],
+      d,
+      kelompok,
+    ).filter(ada);
     if (!butirMenang.length) continue;
 
-    // (d) Unggul di dimensi, tapi kalah pada mayoritas indikator penyusunnya.
     let kalahButir = 0;
     let dibandingkan = 0;
     for (const ik of butirMenang) {
@@ -457,7 +389,6 @@ export function temuanBanding({ a, b, bobot, kelompok }) {
       });
     }
 
-    // (e) Keunggulan disumbang indikator bertanda estimasi.
     const taksiran = butirMenang.filter(
       (ik) => ik.estimasi || ik.sumber === "model",
     );

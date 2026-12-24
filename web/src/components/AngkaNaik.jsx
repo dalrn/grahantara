@@ -1,18 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-// Sekali per sesi, bukan per mount: kembali ke beranda dari halaman peta
-// tidak mengulang hitungannya.
+// Animasi hanya sekali per sesi.
 const sudahJalan = new Set();
 
-/**
- * Angka yang menghitung naik dari nol saat masuk viewport.
- *
- * `nilai` adalah angka final (number). Formatnya mengikuti locale id-ID,
- * sama dengan angka statis yang digantikannya.
- *
- * `prefers-reduced-motion: reduce` dihormati mutlak: angka langsung tampil
- * penuh tanpa pernah menghitung.
- */
 export default function AngkaNaik({ nilai, id }) {
   const [tampil, setTampil] = useState(() =>
     sudahJalan.has(id) ? nilai : null,
@@ -46,7 +36,6 @@ export default function AngkaNaik({ nilai, id }) {
         const langkah = (t) => {
           if (batal) return;
           const maju = Math.min(1, (t - mulai) / DURASI);
-          // easeOutCubic: cepat di awal, melambat di akhir.
           const e = 1 - Math.pow(1 - maju, 3);
           setTampil(Math.round(nilai * e));
           if (maju < 1) raf = requestAnimationFrame(langkah);
@@ -64,9 +53,5 @@ export default function AngkaNaik({ nilai, id }) {
     };
   }, [nilai, id]);
 
-  return (
-    <strong ref={ref}>
-      {(tampil ?? 0).toLocaleString("id-ID")}
-    </strong>
-  );
+  return <strong ref={ref}>{(tampil ?? 0).toLocaleString("id-ID")}</strong>;
 }

@@ -4,12 +4,6 @@ import PanelBobot from "./PanelBobot";
 import PanelLapisan from "./PanelLapisan";
 import Legenda from "./Legenda";
 
-// Satu sidebar bertab menggantikan tiga panel melayang yang dulu saling
-// menimpa di sudut yang sama. Hanya satu isi tampil sekaligus, jadi tinggi
-// yang dipakai tetap terkendali di layar laptop.
-// Legenda lebih dulu, dan jadi tab yang terbuka saat peta dibuka: yang
-// pertama dibutuhkan pembaca adalah arti warna heksagon, bukan penyetelan
-// bobot.
 const TAB = [
   { id: "legenda", label: "Legenda" },
   { id: "bobot", label: "Prioritas" },
@@ -25,19 +19,16 @@ export default function PanelKontrol({
   onToggleLapisan,
   jumlahLapisan,
   labels,
-  // Saat rute terbuka, bobot dan legenda disembunyikan; Lapisan tetap
-  // terjangkau supaya lapisan gerbang bisa dinyalakan tanpa menutup rute.
   modeRute = false,
 }) {
   const [aktif, setAktif] = useState("legenda");
-  const [terbuka, setTerbuka] = useState(() =>
-    window.matchMedia("(min-width: 768px)").matches,
+  const [terbuka, setTerbuka] = useState(
+    () => window.matchMedia("(min-width: 768px)").matches,
   );
 
   const tersedia = modeRute ? TAB.filter((t) => t.id === "lapisan") : TAB;
 
   useEffect(() => {
-    // Tab yang sedang aktif bisa hilang saat masuk mode rute.
     if (!tersedia.some((t) => t.id === aktif)) setAktif(tersedia[0].id);
   }, [tersedia, aktif]);
 

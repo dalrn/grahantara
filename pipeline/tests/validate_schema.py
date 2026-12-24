@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""Validasi hexagons.geojson terhadap contracts/hexagon.schema.json.
+"""Validate hexagons.geojson against contracts/hexagon.schema.json.
 
-Pakai:
-    python pipeline/tests/validate_schema.py web/public/data/hexagons.geojson
-
-Jalankan ini setiap kali pipeline menghasilkan file baru, sebelum menyalinnya ke
-web/public/data/. Kalau ini gagal, frontend Devon akan rusak.
+python pipeline/tests/validate_schema.py web/public/data/hexagons.geojson
 """
+
 import json
 import sys
 from pathlib import Path
@@ -15,14 +12,35 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "contracts" / "hexagon.schema.json"
 
 INDIKATOR_WAJIB = [
-    "C1_jarak_halte", "C2_rute_unik", "C3_keterjangkauan_kampus", "C4_jarak_krl",
-    "A1_harga_kos", "A2_harga_makan",
-    "M1_kepadatan_makan", "M2_keragaman", "M3_keramaian", "M4_layanan_harian",
-    "W1_kerapatan_simpang", "W2_keteduhan", "W3_penerangan", "W4_banjir",
-    "W5_tekanan_lalin", "W6_integritas_jalur",
+    "C1_jarak_halte",
+    "C2_rute_unik",
+    "C3_keterjangkauan_kampus",
+    "C4_jarak_krl",
+    "A1_harga_kos",
+    "A2_harga_makan",
+    "M1_kepadatan_makan",
+    "M2_keragaman",
+    "M3_keramaian",
+    "M4_layanan_harian",
+    "W1_kerapatan_simpang",
+    "W2_keteduhan",
+    "W3_penerangan",
+    "W4_banjir",
+    "W5_tekanan_lalin",
+    "W6_integritas_jalur",
 ]
-SUMBER_SAH = {"survei", "mapid_poi", "mapid", "osm", "sentinel2", "viirs",
-              "inarisk", "krl", "model", "tidak_tersedia"}
+SUMBER_SAH = {
+    "survei",
+    "mapid_poi",
+    "mapid",
+    "osm",
+    "sentinel2",
+    "viirs",
+    "inarisk",
+    "krl",
+    "model",
+    "tidak_tersedia",
+}
 SUBSKOR = ["connectivity", "affordability", "amenity", "walkability"]
 
 
@@ -38,7 +56,10 @@ def main(path: str) -> int:
 
     feats = data.get("features", [])
     if meta.get("jumlah") != len(feats):
-        errs.append(f"metadata.jumlah={meta.get('jumlah')} tapi ada {len(feats)} feature")
+        errs.append(
+            f"metadata.jumlah={meta.get('jumlah')} "
+            f"tapi ada {len(feats)} feature"
+        )
 
     seen = set()
     for i, f in enumerate(feats):
@@ -74,7 +95,10 @@ def main(path: str) -> int:
             pct = d.get("persentil")
             if s == "tidak_tersedia":
                 if d.get("nilai") is not None or pct is not None:
-                    errs.append(f"{tag}.{k}: sumber=tidak_tersedia tapi nilai/persentil terisi")
+                    errs.append(
+                        f"{tag}.{k}: sumber=tidak_tersedia "
+                        f"tapi nilai/persentil terisi"
+                    )
             else:
                 if pct is None or not 0 <= pct <= 1:
                     errs.append(f"{tag}.{k}: persentil di luar 0-1 ({pct})")
@@ -88,7 +112,9 @@ def main(path: str) -> int:
                 errs.append(f"{tag}: cincin poligon tidak tertutup")
             lon, lat = ring[0]
             if not (109 < lon < 112 and -8.5 < lat < -7):
-                errs.append(f"{tag}: koordinat di luar DIY, cek urutan lon/lat")
+                errs.append(
+                    f"{tag}: koordinat di luar DIY, cek urutan lon/lat"
+                )
 
     for w in warns:
         print(f"  PERINGATAN  {w}")
@@ -99,7 +125,10 @@ def main(path: str) -> int:
         if len(errs) > 40:
             print(f"  ... dan {len(errs) - 40} lagi")
         return 1
-    print(f"\nLOLOS, {len(feats)} heksagon, {len(INDIKATOR_WAJIB)} indikator, schema cocok\n")
+    print(
+        f"\nLOLOS, {len(feats)} heksagon, "
+        f"{len(INDIKATOR_WAJIB)} indikator, schema cocok\n"
+    )
     return 0
 
 

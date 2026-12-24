@@ -24,7 +24,9 @@ try {
     await route.fulfill({ status: 503, body: "Unavailable" });
   });
   await page.goto(base);
-  await page.getByRole("button", { name: "Jelajahi peta tanpa mengisi" }).click();
+  await page
+    .getByRole("button", { name: "Jelajahi peta tanpa mengisi" })
+    .click();
   await page.getByText("Menyiapkan peta kawasan…").waitFor();
   await page.getByText("Peta belum berhasil dimuat.").waitFor();
   assert.ok(
@@ -91,4 +93,3 @@ try {
 } finally {
   await browser.close();
 }
-

@@ -1,7 +1,4 @@
-// Koordinat kampus untuk memusatkan peta saat pengguna menyebut kampus di
-// beranda. Sumber angka: web/public/data/kampus.geojson (dibaca saat build
-// pipeline; disalin ke sini agar peta bisa memusatkan sebelum layer titik
-// kampus selesai di-fetch).
+// Salinan koordinat dari kampus.geojson agar peta dapat dipusatkan sebelum datanya dimuat.
 export const KOORDINAT_KAMPUS = {
   UGM: [110.377136, -7.770677],
   UNY: [110.386432, -7.774557],
@@ -15,11 +12,9 @@ export const KOORDINAT_KAMPUS = {
   "Sanata Dharma III": [110.421753, -7.754077],
 };
 
-// Zoom saat memusatkan ke satu kampus: memperlihatkan kawasan sekitar
-// (radius ~1,5 km) alih-alih seluruh wilayah studi.
 export const ZOOM_KAMPUS = 14.2;
 
-// Sinonim yang lazim ditulis pengguna -> nama kanonik di kampus.geojson.
+// Sebutan yang lazim ditulis pengguna -> nama di kampus.geojson.
 const ALIAS = {
   ugm: "UGM",
   "gadjah mada": "UGM",
@@ -43,8 +38,6 @@ const ALIAS = {
   "sanata dharma": "Sanata Dharma III",
 };
 
-// Menerima nama kampus dari profil ("UGM") atau kalimat bebas
-// ("maba ugm, budget 800 ribuan") dan mengembalikan nama kanonik.
 export function cocokkanKampus(teks) {
   if (typeof teks !== "string") return null;
   const bersih = teks.toLowerCase().trim();
@@ -65,7 +58,6 @@ export function cocokkanKampus(teks) {
   return terbaik ? terbaik.nama : null;
 }
 
-// Titik fokus peta dari profil beranda; null bila kampus tidak dikenali.
 export function fokusDariProfil(profil) {
   if (!profil) return null;
   const nama = cocokkanKampus(profil.kampus) ?? cocokkanKampus(profil.teks);

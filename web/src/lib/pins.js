@@ -29,8 +29,8 @@ export function iconContrast(color) {
     : "#ffffff";
 }
 
-// One symbol layer; image pixels respond to feature-state because MapLibre
-// does not support feature-state for icon-image or icon-size layout properties.
+// Memakai gambar kanvas karena MapLibre tidak mendukung feature-state pada
+// properti layout seperti icon-image.
 export function createPinImage(map, id, missingPrice, initialColor) {
   const size = 112;
   const canvas = document.createElement("canvas");
@@ -111,8 +111,7 @@ export function createPinImage(map, id, missingPrice, initialColor) {
       ctx.closePath();
       ctx.fill();
       if (comparison) {
-        ctx.fillStyle =
-          comparison === "A" ? bandingColors.a : bandingColors.b;
+        ctx.fillStyle = comparison === "A" ? bandingColors.a : bandingColors.b;
         ctx.beginPath();
         ctx.arc(22, -78, 13, 0, Math.PI * 2);
         ctx.fill();

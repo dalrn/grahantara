@@ -4,12 +4,26 @@ import { PENGETAHUAN_PROYEK } from "./_pengetahuan.js";
 
 const DIMENSI = ["connectivity", "affordability", "amenity", "walkability"];
 
-// Kata kunci fallback deterministik: pertanyaan -> dimensi.
+// Kata kunci untuk jawaban cadangan tanpa AI.
 const KATA_DIMENSI = [
-  [["koneksi", "transit", "halte", "bus", "krl", "stasiun", "rute"], "connectivity"],
+  [
+    ["koneksi", "transit", "halte", "bus", "krl", "stasiun", "rute"],
+    "connectivity",
+  ],
   [["harga", "murah", "biaya", "sewa", "anggaran", "budget"], "affordability"],
   [["warung", "makan", "minimarket", "apotek", "kuliner", "jajan"], "amenity"],
-  [["jalan kaki", "trotoar", "teduh", "banjir", "penerangan", "gelap", "terang"], "walkability"],
+  [
+    [
+      "jalan kaki",
+      "trotoar",
+      "teduh",
+      "banjir",
+      "penerangan",
+      "gelap",
+      "terang",
+    ],
+    "walkability",
+  ],
 ];
 
 function fallbackJawaban(subskor, kosong, pertanyaan, msLatensi) {
@@ -27,7 +41,8 @@ function fallbackJawaban(subskor, kosong, pertanyaan, msLatensi) {
   } else if (dimensi && typeof subskor[dimensi] === "number") {
     jawaban = `${NAMA_DIMENSI[dimensi]} kawasan ini bernilai ${subskor[dimensi].toLocaleString("id-ID")} dari 100.`;
   } else {
-    jawaban = "Layanan bahasa sedang tidak merespons. Angka lengkap tiap dimensi dan indikator ada di panel kawasan ini.";
+    jawaban =
+      "Layanan bahasa sedang tidak merespons. Angka lengkap tiap dimensi dan indikator ada di panel kawasan ini.";
   }
   return { jawaban, sumber: "fallback", msLatensi };
 }
@@ -42,7 +57,8 @@ export default async function handler(req, res) {
     res.status(400).json({ galat: "h3_index tidak sah." });
     return;
   }
-  const angkaSah = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 100;
+  const angkaSah = (x) =>
+    typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 100;
   if (!angkaSah(b.skor)) {
     res.status(400).json({ galat: "Skor harus angka 0-100." });
     return;
@@ -53,13 +69,23 @@ export default async function handler(req, res) {
     return;
   }
   const kosong = new Set(
-    (Array.isArray(b.dimensiKosong) ? b.dimensiKosong : []).filter((k) => DIMENSI.includes(k)),
+    (Array.isArray(b.dimensiKosong) ? b.dimensiKosong : []).filter((k) =>
+      DIMENSI.includes(k),
+    ),
   );
-  if (typeof b.bobot !== "object" || b.bobot === null || Array.isArray(b.bobot)) {
+  if (
+    typeof b.bobot !== "object" ||
+    b.bobot === null ||
+    Array.isArray(b.bobot)
+  ) {
     res.status(400).json({ galat: "Bobot harus objek." });
     return;
   }
-  if (!Array.isArray(b.indikator) || b.indikator.length < 1 || b.indikator.length > 16) {
+  if (
+    !Array.isArray(b.indikator) ||
+    b.indikator.length < 1 ||
+    b.indikator.length > 16
+  ) {
     res.status(400).json({ galat: "Indikator wajib 1-16 butir." });
     return;
   }
@@ -74,52 +100,72 @@ export default async function handler(req, res) {
       typeof g.isi === "string",
   );
   if (!riwayatSah) {
-    res.status(400).json({ galat: "Riwayat harus berisi giliran pengguna atau asisten." });
+    res
+      .status(400)
+      .json({ galat: "Riwayat harus berisi giliran pengguna atau asisten." });
     return;
   }
-  if (typeof b.pertanyaan !== "string" || b.pertanyaan.length < 1 || b.pertanyaan.length > 200) {
-    res.status(400).json({ galat: "Pertanyaan wajib diisi, panjang 1 sampai 200 karakter." });
+  if (
+    typeof b.pertanyaan !== "string" ||
+    b.pertanyaan.length < 1 ||
+    b.pertanyaan.length > 200
+  ) {
+    res.status(400).json({
+      galat: "Pertanyaan wajib diisi, panjang 1 sampai 200 karakter.",
+    });
     return;
   }
 
   const mulai = Date.now();
-  // Sama persis dengan explain-score.js: model menerima LABEL KUALITATIF dan
-  // peringkat, bukan nilai mentah dan satuan teknis.
-  const barisIndikator = b.indikator.map((ik) => {
-    const tersedia = ik.tersedia ?? ik.sumber !== "tidak_tersedia";
-    if (!tersedia) return `${ik.nama}: tidak tersedia`;
-    const persentil =
-      typeof ik.persentil === "number"
-        ? Math.round(ik.persentil <= 1 ? ik.persentil * 100 : ik.persentil)
-        : null;
-    const label = ik.label ?? "tidak berlabel";
-    const estimasi =
-      ik.estimasi || ik.sumber === "model" ? " (angka taksiran)" : "";
-    // Angka terukur dalam tanda kurung; hanya bila klien mengirimkannya.
-    const nilaiTeks =
-      typeof ik.nilaiTeks === "string" && ik.nilaiTeks ? ` (${ik.nilaiTeks})` : "";
-    const peringkat =
-      persentil === null
-        ? ""
-        : `, lebih baik daripada ${persentil}% kawasan lain`;
-    return `${ik.nama}: ${label}${nilaiTeks}${peringkat}${estimasi}`;
-  }).join("\n");
+  // Model menerima label kualitatif, bukan nilai mentah.
+  const barisIndikator = b.indikator
+    .map((ik) => {
+      const tersedia = ik.tersedia ?? ik.sumber !== "tidak_tersedia";
+      if (!tersedia) return `${ik.nama}: tidak tersedia`;
+      const persentil =
+        typeof ik.persentil === "number"
+          ? Math.round(ik.persentil <= 1 ? ik.persentil * 100 : ik.persentil)
+          : null;
+      const label = ik.label ?? "tidak berlabel";
+      const estimasi =
+        ik.estimasi || ik.sumber === "model" ? " (angka taksiran)" : "";
+      const nilaiTeks =
+        typeof ik.nilaiTeks === "string" && ik.nilaiTeks
+          ? ` (${ik.nilaiTeks})`
+          : "";
+      const peringkat =
+        persentil === null
+          ? ""
+          : `, lebih baik daripada ${persentil}% kawasan lain`;
+      return `${ik.nama}: ${label}${nilaiTeks}${peringkat}${estimasi}`;
+    })
+    .join("\n");
 
   const riwayatTeks = b.riwayat
-    .map((g) => `${g.peran === "pengguna" ? "Giliran pengguna" : "Giliran asisten"}: ${g.isi}`)
+    .map(
+      (g) =>
+        `${g.peran === "pengguna" ? "Giliran pengguna" : "Giliran asisten"}: ${g.isi}`,
+    )
     .join("\n");
 
   const pengguna = [
     `Skor total: ${Math.round(b.skor)}`,
-    `Subskor: ${DIMENSI.map((k) => kosong.has(k)
-      ? `${NAMA_DIMENSI[k]}: tidak tersedia, dikeluarkan dari perhitungan skor`
-      : `${NAMA_DIMENSI[k]} ${Math.round(sub[k])}`).join(" | ")}`,
-    `Bobot: ${DIMENSI.filter((k) => !kosong.has(k))
-      .map((k) => `${NAMA_DIMENSI[k]} ${b.bobot?.[k] ?? "-"}`).join(" | ") || "-"}`,
+    `Subskor: ${DIMENSI.map((k) =>
+      kosong.has(k)
+        ? `${NAMA_DIMENSI[k]}: tidak tersedia, dikeluarkan dari perhitungan skor`
+        : `${NAMA_DIMENSI[k]} ${Math.round(sub[k])}`,
+    ).join(" | ")}`,
+    `Bobot: ${
+      DIMENSI.filter((k) => !kosong.has(k))
+        .map((k) => `${NAMA_DIMENSI[k]} ${b.bobot?.[k] ?? "-"}`)
+        .join(" | ") || "-"
+    }`,
     `Indikator:\n${barisIndikator}`,
     riwayatTeks ? `Riwayat percakapan:\n${riwayatTeks}` : "",
     `Pertanyaan pengguna: ${b.pertanyaan}`,
-  ].filter(Boolean).join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const sistem = `Kamu melanjutkan penjelasan skor kelayakan hunian kos untuk mahasiswa di Sleman, DIY.
 Balas HANYA JSON, tanpa preamble, tanpa pagar markdown.
@@ -172,9 +218,14 @@ ATURAN TAMBAHAN:
   try {
     const isi = await panggilDeepseek({ sistem, pengguna, maxTokens: 500 });
     const parsed = parseJsonLonggar(isi);
-    const jawaban = typeof parsed?.jawaban === "string" ? parsed.jawaban.trim() : "";
+    const jawaban =
+      typeof parsed?.jawaban === "string" ? parsed.jawaban.trim() : "";
     if (!jawaban) throw new Error("bentuk tidak sah");
-    hasil = { jawaban: jawaban.slice(0, 600), sumber: "llm", msLatensi: Date.now() - mulai };
+    hasil = {
+      jawaban: jawaban.slice(0, 600),
+      sumber: "llm",
+      msLatensi: Date.now() - mulai,
+    };
   } catch {
     hasil = fallbackJawaban(sub, kosong, b.pertanyaan, Date.now() - mulai);
   }
