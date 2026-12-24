@@ -12,7 +12,6 @@ import { formatSkor, formatCoordinates } from "../lib/format";
 import { muatanIndikatorAI } from "../lib/bahasaIndikator";
 import { BOBOT_DEFAULT } from "../config";
 import BarisIndikator, { Lencana } from "./BarisIndikator";
-import DaftarPoi from "./DaftarPoi";
 
 // MapLibre menyerikan array bersarang menjadi string JSON.
 function daftarKosong(x) {
@@ -293,8 +292,6 @@ function BlokDimensi({
   terbuka,
   onToggle,
   angkaMentah,
-  h3Index,
-  kategoriPoi,
 }) {
   const nilai = subskor?.[kelompok.dimensi];
   const kosongDimensi = kosong.has(kelompok.dimensi) || !Number.isFinite(nilai);
@@ -365,13 +362,6 @@ function BlokDimensi({
             />
           ))}
         </div>
-        {kelompok.dimensi === "amenity" && h3Index && (
-          <DaftarPoi
-            h3Index={h3Index}
-            sorot={kategoriPoi}
-            jumlahRadius={indikator?.M1_kepadatan_makan?.nilai}
-          />
-        )}
       </Collapse>
     </div>
   );
@@ -416,7 +406,6 @@ export default function PanelKawasan({
   ambangSkor,
   onTutup,
   onTabRinci,
-  kategoriPoi,
   narasiCache,
   simpanNarasi,
   percakapanCache,
@@ -588,8 +577,6 @@ export default function PanelKawasan({
                 bobot={bobotKini}
                 kosong={kosong}
                 angkaMentah={angkaMentah}
-                h3Index={heksagon.h3_index}
-                kategoriPoi={kategoriPoi}
                 terbuka={terbuka.has(kelompok.dimensi)}
                 onToggle={() => toggle(kelompok.dimensi)}
               />

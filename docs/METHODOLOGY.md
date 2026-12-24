@@ -271,9 +271,6 @@ buruk padahal yang sebenarnya terjadi adalah kami tidak tahu.
   sebagai proksi tingkat kawasan, bukan tingkat jalan.
 - W6 adalah hasil estimasi model, bukan pengukuran langsung di tiap ruas.
 - A2 dan M3 seluruhnya estimasi, sedangkan A1, M2, dan W4 sebagian estimasi.
-- Daftar tempat di panel kawasan memuat titik di dalam heksagon, sedangkan
-  skor Fasilitas menghitung radius 800 m dari titik tengahnya. Keduanya memang
-  berbeda dan antarmuka menyebutkan perbedaan itu.
 
 ---
 

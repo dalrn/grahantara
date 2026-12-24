@@ -236,10 +236,6 @@ seperti di produksi, jadi endpoint `/api/*` ikut hidup saat `npm run dev`.
 Salin `web/.env.example` menjadi `web/.env` lalu isi kuncinya. Tanpa
 `DEEPSEEK_API_KEY`, endpoint AI menjawab lewat jalur cadangan.
 
-Daftar tempat di panel kawasan memerlukan `web/public/data/poi.json`, yang tidak
-disertakan karena berisi data MAPID. Berkas itu dibuat dengan
-`python web/scripts/buat_poi.py`.
-
 ### Pipeline
 
 ```bash

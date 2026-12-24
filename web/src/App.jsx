@@ -102,7 +102,6 @@ export default function App() {
   const [pinJatuh, setPinJatuh] = useState(null);
   const [modePin, setModePin] = useState(false);
   const [penekanan, setPenekanan] = useState(null);
-  const [kategoriPoi, setKategoriPoi] = useState([]);
   const [petunjukAktif, setPetunjukAktif] = useState(null);
   const [adaDisarankan, setAdaDisarankan] = useState(false);
   const [kawasanDibuka, setKawasanDibuka] = useState(() => new Set());
@@ -433,7 +432,6 @@ export default function App() {
               const kat = Array.isArray(profil?.kategoriPoi)
                 ? profil.kategoriPoi
                 : [];
-              setKategoriPoi(kat);
               setPenekanan(
                 profil?.penekanan ??
                   (kat.length ? (PENEKANAN_KATEGORI[kat[0]] ?? null) : null),
@@ -687,7 +685,6 @@ export default function App() {
                 ambangSkor={ambangSkor}
                 onTutup={() => setHeksagonTerpilih(null)}
                 onTabRinci={() => setTabRinciDibuka(true)}
-                kategoriPoi={kategoriPoi}
                 narasiCache={narasiCache}
                 simpanNarasi={(h3, hasil) =>
                   setNarasiCache((c) => (c[h3] ? c : { ...c, [h3]: hasil }))

@@ -19,9 +19,8 @@ export const PENGETAHUAN_PROYEK = `- Grahantara menilai kelayakan kawasan hunian
 - Indikator Harga makan, Keramaian kawasan, dan Jalur pejalan kaki seluruhnya
   estimasi. Harga sewa kos, Keragaman kuliner, dan Keamanan dari genangan
   sebagian estimasi, karena data terukurnya tidak mencakup seluruh wilayah.
-- Peta memuat nama dan harga kos hasil survei serta nama tempat usaha dari
-  MAPID, tetapi rincian itu TIDAK diberikan kepadamu. Kamu hanya menerima skor
-  dan indikator per kawasan.
+- Peta memuat nama dan harga kos hasil survei, tetapi rincian itu TIDAK
+  diberikan kepadamu. Kamu hanya menerima skor dan indikator per kawasan.
 - Penjelasan lengkap metode ada di halaman Metodologi aplikasi.`;
 
 export const PENGETAHUAN_METODE = `- Grahantara dibuat untuk MAPID WebGIS Competition 2026, tema
@@ -65,7 +64,6 @@ export const PENGETAHUAN_METODE = `- Grahantara dibuat untuk MAPID WebGIS Compet
 - Indikator Harga makan, Keramaian kawasan, dan Jalur pejalan kaki seluruhnya
   estimasi. Harga sewa kos, Keragaman kuliner, dan Keamanan dari genangan
   sebagian estimasi, karena data terukurnya tidak mencakup seluruh wilayah.
-- Peta memuat nama dan harga kos hasil survei serta nama tempat usaha dari
-  MAPID, tetapi rincian itu TIDAK diberikan kepadamu. Kamu hanya menerima penjelasan
-  metode ini.
+- Peta memuat nama dan harga kos hasil survei, tetapi rincian itu TIDAK
+  diberikan kepadamu. Kamu hanya menerima penjelasan metode ini.
 - Skor tidak berubah kecuali pipeline analisis dijalankan ulang.`;

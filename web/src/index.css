@@ -1422,18 +1422,6 @@ input[type="checkbox"] {
   z-index: 40;
   border-left: 1px solid #b6d9c833;
 }
-/* Daftar tempat */
-.poi-daftar {
-  margin-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 8px;
-}
-.poi-ringkas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-bottom: 8px;
-}
 .sig-label {
   display: block;
   font-size: 10px;
@@ -1451,93 +1439,6 @@ input[type="checkbox"] {
   font-size: 11px;
   font-weight: 400;
   color: #7f9aa4;
-}
-.poi-lencana.is-sorot {
-  background: rgba(255, 212, 0, 0.16);
-  border-color: rgba(255, 212, 0, 0.5);
-  color: #ffe066;
-  font-weight: 700;
-}
-.poi-catatan--sorot {
-  color: #cbb26a;
-}
-.poi-catatan--nihil {
-  color: #d8a0a0;
-}
-.poi-lencana {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  padding: 2px 8px;
-  font-size: 11px;
-  color: #cbd5e1;
-}
-.poi-daftar ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.poi-daftar li {
-  display: flex;
-  gap: 7px;
-  padding: 5px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-.poi-daftar li:first-child {
-  border-top: none;
-}
-.poi-titik {
-  flex-shrink: 0;
-  width: 6px;
-  height: 6px;
-  margin-top: 5px;
-  border-radius: 50%;
-  background: #94a3b8;
-}
-.poi-titik--makan {
-  background: #f0d45e;
-}
-.poi-titik--warung {
-  background: #9bcf5f;
-}
-.poi-titik--minimarket {
-  background: #38bdf8;
-}
-.poi-titik--apotek {
-  background: #e857b8;
-}
-.poi-isi {
-  min-width: 0;
-}
-.poi-nama {
-  display: block;
-  font-size: 12px;
-  color: #e2e8f0;
-  line-height: 1.35;
-}
-.poi-jenis {
-  display: block;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #7f9aa4;
-}
-.poi-alamat {
-  display: block;
-  font-size: 11px;
-  line-height: 1.45;
-  color: #64748b;
-}
-.poi-lainnya {
-  margin-top: 6px;
-  font-size: 11px;
-  color: #7fc98a;
-  text-decoration: underline;
-}
-.poi-catatan {
-  margin: 8px 0 0;
-  font-size: 11px;
-  line-height: 1.5;
-  color: #64748b;
 }
 
 .blok-bobot {

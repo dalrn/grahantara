@@ -250,8 +250,8 @@ Fasilitas, termasuk apotek dan minimarket yang justru ia bilang tidak penting.
 Isi null bila pengguna hanya menyebut dimensinya secara umum.
 
 "kategoriPoi" mencatat jenis tempat yang disebut pengguna SECARA SPESIFIK,
-supaya panel kawasan bisa menampilkan tempat-tempat itu lebih dulu dengan
-nama dan alamatnya. Isi hanya yang benar-benar disebut.
+supaya bobot di dalam dimensi Fasilitas mengikuti jenis tempat itu.
+Isi hanya yang benar-benar disebut.
   - "makan"       tempat makan, warung makan, kuliner, jajan, kafe
   - "warung"      warung kelontong, toko kelontong
   - "minimarket"  minimarket, Indomaret, Alfamart
